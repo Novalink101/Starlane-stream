@@ -1,386 +1,376 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<meta name="theme-color" content="#030407" />
-<title>Sign In · FORESTBASE</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#141414" />
+  <meta name="description" content="Sign in or create your SaleNode account." />
+  <title>Sign in · SaleNode</title>
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 
-<script src="https://unpkg.com/lucide@0.453.0/dist/umd/lucide.min.js"></script>
-<!-- Using stable Firebase SDK version -->
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-
-<style>
-  :root { 
-    --ink-black: #050608;
-    --silver-glass: #AAB0C4;
-    --bright-lime: #A3FF12;
-    --bg-white: #FFFFFF;
-    --surface: #F8F9FA;
-    --text: #111827;
-    --text-muted: #6B7280;
-    --border: #E5E7EB;
-    
-    --font-display: 'Space Grotesk', sans-serif;
-    --font-body: 'Inter', system-ui, sans-serif;
-    --smooth: cubic-bezier(0.16, 1, 0.3, 1);
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  
-  body { 
-    background: var(--bg-white); 
-    color: var(--text); 
-    font-family: var(--font-body); 
-    display: flex; 
-    min-height: 100vh; 
-    overflow: hidden;
-  }
-  a { text-decoration: none; color: inherit; }
-  .hidden { display: none !important; }
-
-  /* ═══════════════════════════════════════════════
-     LEFT SIDE: DARK BRANDING PANEL
-     ═══════════════════════════════════════════════ */
-  .auth-left {
-    flex: 1;
-    background: var(--ink-black);
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    padding: 60px;
-    position: relative;
-    overflow: hidden;
-  }
-  
-  /* Glowing Mesh Background for Left Side */
-  .auth-left::before {
-    content: ''; position: absolute; top: -20%; left: -20%;
-    width: 100vw; height: 100vw;
-    background: radial-gradient(circle at 50% 50%, rgba(163,255,18,0.15) 0%, transparent 50%);
-    filter: blur(80px);
-    z-index: 0; pointer-events: none;
-  }
-
-  .left-content { position: relative; z-index: 1; text-align: center; max-width: 400px; }
-  
-  .left-logo { width: 64px; height: 80px; margin: 0 auto 24px; filter: drop-shadow(0 10px 30px rgba(163,255,18,0.2)); }
-  
-  .left-tagline { 
-    font-family: var(--font-display); font-size: 32px; font-weight: 700; color: #fff; 
-    line-height: 1.1; margin-bottom: 16px; letter-spacing: -0.03em;
-  }
-  .left-tagline span { color: var(--bright-lime); }
-  
-  .left-sub { color: var(--silver-glass); font-size: 15px; line-height: 1.6; }
-
-  .nav-back { 
-    position: absolute; top: 32px; left: 32px; 
-    display: flex; align-items: center; gap: 8px; 
-    font-size: 14px; font-weight: 500; color: var(--silver-glass); 
-    transition: 0.3s var(--smooth); z-index: 10; 
-  }
-  .nav-back:hover { color: var(--bright-lime); transform: translateX(-4px); }
-
-  /* ═══════════════════════════════════════════════
-     RIGHT SIDE: WHITE AUTH FORM
-     ═══════════════════════════════════════════════ */
-  .auth-right {
-    flex: 1;
-    background: var(--bg-white);
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    padding: 60px;
-    overflow-y: auto;
-  }
-
-  .form-wrapper {
-    width: 100%;
-    max-width: 400px;
-    margin: 0 auto;
-  }
-
-  .auth-title { font-family: var(--font-display); font-size: 28px; font-weight: 700; margin-bottom: 8px; color: var(--ink-black); }
-  .auth-sub { font-size: 15px; color: var(--text-muted); margin-bottom: 32px; }
-
-  /* Tabs */
-  .tabs { display: flex; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 4px; margin-bottom: 32px; }
-  .tabs button { flex: 1; padding: 12px; border-radius: 8px; font-size: 14px; font-weight: 600; color: var(--text-muted); background: transparent; border: none; cursor: pointer; transition: 0.3s; font-family: var(--font-body); }
-  .tabs button.active { background: var(--bg-white); color: var(--ink-black); box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
-
-  /* Form Inputs */
-  .form-group { margin-bottom: 20px; }
-  .form-group label { display: block; font-size: 13px; font-weight: 600; color: var(--ink-black); margin-bottom: 8px; }
-  .form-group input { 
-    width: 100%; padding: 16px; 
-    border: 1px solid var(--border); border-radius: 12px; 
-    font-size: 15px; font-family: var(--font-body); 
-    background: var(--bg-white); color: var(--ink-black); 
-    transition: 0.3s var(--smooth); 
-  }
-  .form-group input:focus { outline: none; border-color: var(--bright-lime); box-shadow: 0 0 0 4px rgba(163,255,18,0.15); }
-
-  /* Buttons */
-  .btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 16px; border-radius: 12px; font-size: 16px; font-weight: 700; cursor: pointer; transition: 0.3s var(--smooth); border: none; font-family: var(--font-display); }
-  
-  .btn-primary { background: var(--ink-black); color: #fff; }
-  .btn-primary:hover:not(:disabled) { background: #1F222C; transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,0,0,0.15); }
-  .btn-primary:disabled { opacity: 0.7; cursor: not-allowed; }
-  
-  .btn-google { background: var(--bg-white); color: var(--ink-black); border: 1px solid var(--border); margin-top: 16px; font-family: var(--font-body); font-weight: 600; }
-  .btn-google:hover { background: var(--surface); }
-
-  .divider { display: flex; align-items: center; gap: 16px; margin: 24px 0; color: var(--text-muted); font-size: 12px; font-weight: 600; text-transform: uppercase; }
-  .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
-
-  .forgot-link { display: block; text-align: right; font-size: 13px; font-weight: 600; color: var(--text-muted); margin-top: -8px; margin-bottom: 24px; cursor: pointer; transition: 0.2s; }
-  .forgot-link:hover { color: var(--ink-black); }
-  
-  .spinner { width: 20px; height: 20px; border: 2px solid rgba(255,255,255,0.3); border-top-color: #fff; border-radius: 50%; animation: spin 0.8s linear infinite; }
-  @keyframes spin { to { transform: rotate(360deg); } }
-
-  #toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(100px); background: var(--ink-black); color: #fff; padding: 14px 24px; border-radius: 12px; font-weight: 500; font-size: 14px; opacity: 0; transition: 0.4s var(--smooth); z-index: 100; pointer-events: none; box-shadow: 0 10px 30px rgba(0,0,0,0.2); text-align: center; width: 90%; max-width: 400px; }
-  #toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
-
-  /* ═══════════════════════════════════════════════
-     MOBILE RESPONSIVENESS
-     ═══════════════════════════════════════════════ */
-  @media (max-width: 900px) {
-    body { flex-direction: column; overflow-y: auto; }
-    
-    .auth-left {
-      padding: 60px 24px 40px;
-      border-bottom-left-radius: 32px;
-      border-bottom-right-radius: 32px;
-      flex: none;
-      min-height: 300px;
+  <style>
+    :root {
+      --orange: #FF6B00;
+      --orange-dark: #E85F00;
+      --ink: #141414;
+      --white: #FFFFFF;
+      --canvas: #F4F5F8;
+      --muted: #777D87;
+      --line: #E6E8EC;
+      --soft-orange: #FFF1E7;
+      --font: 'DM Sans', sans-serif;
+      --display: 'Manrope', sans-serif;
     }
-    .left-logo { width: 48px; height: 60px; margin-bottom: 16px; }
-    .left-tagline { font-size: 24px; }
-    
-    .auth-right {
-      padding: 40px 24px;
-      flex: 1;
+    * { box-sizing: border-box; }
+    html, body { min-height: 100%; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 24px;
+      display: grid;
+      place-items: center;
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: var(--font);
+      -webkit-font-smoothing: antialiased;
     }
-    .nav-back { top: 20px; left: 20px; color: #fff; }
-  }
-</style>
+    button, input { font: inherit; }
+    button { -webkit-tap-highlight-color: transparent; }
+    .auth-shell {
+      width: min(1080px, 100%);
+      min-height: 680px;
+      display: grid;
+      grid-template-columns: 0.92fr 1.08fr;
+      overflow: hidden;
+      background: var(--white);
+      border: 1px solid rgba(20,20,20,.05);
+      border-radius: 28px;
+      box-shadow: 0 28px 80px rgba(20,20,20,.10);
+    }
+    .brand-panel {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 42px;
+      color: var(--white);
+      background: var(--ink);
+    }
+    .brand-panel::before, .brand-panel::after {
+      content: '';
+      position: absolute;
+      z-index: -1;
+      pointer-events: none;
+      border: 1px solid rgba(255,107,0,.25);
+      border-radius: 50%;
+    }
+    .brand-panel::before { width: 470px; height: 470px; right: -250px; top: 80px; box-shadow: 0 0 0 42px rgba(255,107,0,.035), 0 0 0 90px rgba(255,107,0,.025); }
+    .brand-panel::after { width: 300px; height: 300px; left: -220px; bottom: -90px; box-shadow: 0 0 0 36px rgba(255,107,0,.035); }
+    .brand-top { display: flex; align-items: center; gap: 13px; }
+    .brand-mark { width: 37px; height: 42px; flex: 0 0 auto; }
+    .brand-name { font-family: var(--display); font-size: 25px; line-height: 1; font-weight: 800; letter-spacing: -1.2px; }
+    .brand-name span { color: var(--orange); }
+    .brand-copy { position: relative; max-width: 390px; margin: auto 0; padding: 76px 0 66px; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 9px; margin-bottom: 22px; color: #FFB27D; font-size: 11px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; }
+    .eyebrow::before { content: ''; width: 23px; height: 2px; background: var(--orange); }
+    .brand-copy h1 { margin: 0 0 20px; font-family: var(--display); font-size: clamp(36px, 4vw, 51px); line-height: 1.08; letter-spacing: -2.5px; font-weight: 800; }
+    .brand-copy h1 span { color: var(--orange); }
+    .brand-copy p { max-width: 345px; margin: 0; color: #AEB1B8; font-size: 15px; line-height: 1.8; }
+    .brand-footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; color: #858991; font-size: 12px; }
+    .brand-footer strong { color: #D7D9DE; font-weight: 600; }
+
+    .form-panel { display: flex; align-items: center; justify-content: center; padding: 58px 64px; background: var(--white); }
+    .form-wrap { width: 100%; max-width: 390px; }
+    .mobile-brand { display: none; }
+    .form-heading { margin-bottom: 30px; }
+    .form-heading h2 { margin: 0 0 9px; font-family: var(--display); font-size: 31px; line-height: 1.2; letter-spacing: -1.1px; font-weight: 800; }
+    .form-heading p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.6; }
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; padding: 5px; margin-bottom: 27px; background: #F2F3F5; border-radius: 12px; }
+    .tabs button { min-height: 43px; border: 0; border-radius: 9px; color: #777D87; background: transparent; font-size: 13px; font-weight: 700; cursor: pointer; transition: .2s ease; }
+    .tabs button.active { color: var(--ink); background: var(--white); box-shadow: 0 2px 8px rgba(20,20,20,.08); }
+    .field { margin-bottom: 18px; }
+    .field label { display: block; margin-bottom: 8px; color: #292B30; font-size: 12px; font-weight: 700; }
+    .field input { width: 100%; height: 52px; padding: 0 15px; border: 1px solid var(--line); border-radius: 10px; outline: none; background: #fff; color: var(--ink); font-size: 14px; transition: border-color .2s, box-shadow .2s; }
+    .field input::placeholder { color: #A8ADB5; }
+    .field input:focus { border-color: var(--orange); box-shadow: 0 0 0 4px rgba(255,107,0,.11); }
+    .forgot-row { display: flex; justify-content: flex-end; margin: -3px 0 21px; }
+    .text-action { padding: 0; border: 0; background: none; color: #6D737D; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .text-action:hover { color: var(--orange-dark); }
+    .primary-btn, .google-btn { width: 100%; min-height: 52px; display: flex; align-items: center; justify-content: center; gap: 10px; border-radius: 10px; cursor: pointer; font-size: 14px; font-weight: 700; transition: transform .2s, box-shadow .2s, background .2s; }
+    .primary-btn { border: 1px solid var(--orange); color: #fff; background: var(--orange); box-shadow: 0 7px 16px rgba(255,107,0,.18); }
+    .primary-btn:hover:not(:disabled) { transform: translateY(-1px); background: var(--orange-dark); box-shadow: 0 10px 22px rgba(255,107,0,.24); }
+    .primary-btn:disabled, .google-btn:disabled { opacity: .65; cursor: not-allowed; }
+    .divider { display: flex; align-items: center; gap: 14px; margin: 23px 0; color: #9A9FA7; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
+    .divider::before, .divider::after { content: ''; height: 1px; flex: 1; background: var(--line); }
+    .google-btn { border: 1px solid var(--line); color: #292B30; background: #fff; }
+    .google-btn:hover { background: #FAFAFB; border-color: #D4D7DD; }
+    .google-icon { width: 18px; height: 18px; }
+    .form-note { margin: 25px 0 0; color: #9A9FA7; text-align: center; font-size: 11px; line-height: 1.6; }
+    .hidden { display: none !important; }
+    .spinner { width: 18px; height: 18px; border: 2px solid rgba(255,255,255,.35); border-top-color: #fff; border-radius: 50%; animation: spin .7s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    #toast { position: fixed; z-index: 20; left: 50%; bottom: 25px; width: min(420px, calc(100% - 32px)); padding: 14px 18px; border-radius: 12px; color: #fff; background: #202124; box-shadow: 0 12px 35px rgba(0,0,0,.2); font-size: 13px; line-height: 1.5; text-align: center; opacity: 0; transform: translate(-50%, 18px); pointer-events: none; transition: .25s ease; }
+    #toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    @media (max-width: 800px) {
+      body { display: block; padding: 0; background: #fff; }
+      .auth-shell { width: 100%; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; border: 0; border-radius: 0; box-shadow: none; }
+      .brand-panel { display: none; }
+      .form-panel { flex: 1; align-items: flex-start; padding: max(34px, env(safe-area-inset-top)) 25px max(30px, env(safe-area-inset-bottom)); }
+      .form-wrap { max-width: 440px; margin: 0 auto; }
+      .mobile-brand { display: flex; align-items: center; gap: 10px; margin: 4px 0 58px; }
+      .mobile-brand .brand-mark { width: 30px; height: 35px; }
+      .mobile-brand .brand-name { font-size: 22px; }
+      .form-heading h2 { font-size: 29px; }
+    }
+    @media (max-width: 380px) {
+      .form-panel { padding-left: 19px; padding-right: 19px; }
+      .mobile-brand { margin-bottom: 43px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+  </style>
 </head>
 <body>
-
-<!-- LEFT SIDE (Branding) -->
-<div class="auth-left">
-  <a href="index.html" class="nav-back"><i data-lucide="arrow-left" size="18"></i> Back to store</a>
-  
-  <div class="left-content">
-    <svg class="left-logo" viewBox="0 0 60 74" aria-hidden="true">
-      <path d="M30 4 L54 46 H6 Z" fill="#FFFFFF" />
-      <path d="M30 22 L44 46 H16 Z" fill="#A3FF12" />
-      <path d="M10 52 H50 V64 H10 Z" fill="#AAB0C4" />
-      <path d="M20 56 H40 V60 H20 Z" fill="#030407" />
-    </svg>
-    
-    <h1 class="left-tagline">Deep in the forest.<br><span>There's always a mystery.</span></h1>
-    <p class="left-sub">Join FORESTBASE to unlock exclusive drops, track your orders, and shop the future of retail.</p>
-  </div>
-</div>
-
-<!-- RIGHT SIDE (Form) -->
-<div class="auth-right">
-  <div class="form-wrapper">
-    
-    <h1 class="auth-title" id="auth-title">Welcome back</h1>
-    <p class="auth-sub" id="auth-sub">Sign in to continue to FORESTBASE.</p>
-
-    <div class="tabs">
-      <button type="button" id="tab-login" class="active">Sign In</button>
-      <button type="button" id="tab-signup">Create Account</button>
-    </div>
-
-    <form id="auth-form">
-      <div class="form-group hidden" id="name-group">
-        <label>Full Name</label>
-        <input type="text" id="name-input" placeholder="John Doe" />
+  <main class="auth-shell">
+    <section class="brand-panel" aria-label="SaleNode introduction">
+      <div class="brand-top">
+        <svg class="brand-mark" viewBox="0 0 100 113" fill="none" aria-hidden="true">
+          <path d="M55 0H100V30H68L30 68H0V31H24L55 0Z" fill="#FF6B00" />
+          <path d="M70 45H100V82H75L44 113H0V84H31L70 45Z" fill="#FF6B00" />
+        </svg>
+        <div class="brand-name">Sale<span>Node</span></div>
       </div>
 
-      <div class="form-group">
-        <label>Email Address</label>
-        <input type="email" id="email-input" placeholder="you@example.com" required />
+      <div class="brand-copy">
+        <div class="eyebrow">THE CONNECTED RETAIL PLATFORM</div>
+        <h1>Everything in your shop.<br /><span>Connected.</span></h1>
+        <p>Manage products, keep track of stock, and make every sale work together — all from one connected platform.</p>
       </div>
 
-      <div class="form-group">
-        <label>Password</label>
-        <input type="password" id="pw-input" placeholder="••••••••" required minlength="6" />
+      <div class="brand-footer">
+        <strong>One platform. More ways to sell.</strong>
+        <span>© <span id="year"></span> SaleNode</span>
       </div>
+    </section>
 
-      <div class="forgot-link" id="forgot-link">Forgot password?</div>
+    <section class="form-panel" aria-label="Account access">
+      <div class="form-wrap">
+        <div class="mobile-brand">
+          <svg class="brand-mark" viewBox="0 0 100 113" fill="none" aria-hidden="true">
+            <path d="M55 0H100V30H68L30 68H0V31H24L55 0Z" fill="#FF6B00" />
+            <path d="M70 45H100V82H75L44 113H0V84H31L70 45Z" fill="#FF6B00" />
+          </svg>
+          <div class="brand-name">Sale<span style="color:#FF6B00">Node</span></div>
+        </div>
 
-      <button type="submit" class="btn btn-primary" id="submit-btn">
-        Sign In
-      </button>
-    </form>
+        <header class="form-heading">
+          <h2 id="auth-title">Welcome back</h2>
+          <p id="auth-sub">Sign in to continue to your SaleNode account.</p>
+        </header>
 
-    <div class="divider">or</div>
+        <div class="tabs" role="tablist" aria-label="Account access options">
+          <button type="button" id="tab-login" class="active" role="tab" aria-selected="true">Sign In</button>
+          <button type="button" id="tab-signup" role="tab" aria-selected="false">Create Account</button>
+        </div>
 
-    <button type="button" class="btn btn-google" id="google-btn">
-      <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
-      Continue with Google
-    </button>
+        <form id="auth-form" novalidate>
+          <div class="field hidden" id="name-group">
+            <label for="name-input">Full name</label>
+            <input type="text" id="name-input" name="name" placeholder="Your full name" autocomplete="name" />
+          </div>
+          <div class="field">
+            <label for="email-input">Email address</label>
+            <input type="email" id="email-input" name="email" placeholder="you@example.com" autocomplete="email" required />
+          </div>
+          <div class="field">
+            <label for="pw-input">Password</label>
+            <input type="password" id="pw-input" name="password" placeholder="Enter your password" autocomplete="current-password" required minlength="6" />
+          </div>
+          <div class="forgot-row" id="forgot-row">
+            <button type="button" class="text-action" id="forgot-link">Forgot password?</button>
+          </div>
+          <button type="submit" class="primary-btn" id="submit-btn">Sign In</button>
+        </form>
 
-  </div>
-</div>
+        <div class="divider">or continue with</div>
+        <button type="button" class="google-btn" id="google-btn">
+          <svg class="google-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+          Continue with Google
+        </button>
+        <p class="form-note">By continuing, you agree to use SaleNode in accordance with your organisation's account access and policies.</p>
+      </div>
+    </section>
+  </main>
 
-<div id="toast"></div>
+  <div id="toast" role="status" aria-live="polite"></div>
 
-<script>
-(function(){
-  var firebaseConfig = {
-    apiKey: "AIzaSyAxki2vcYmVeZav7N1WybofdvN3n6Aa0rk",
-    authDomain: "starlane-stream.firebaseapp.com",
-    projectId: "starlane-stream",
-    storageBucket: "starlane-stream.firebasestorage.app",
-    messagingSenderId: "115625325145",
-    appId: "1:115625325145:web:b14025df503bbe2b7d7748"
-  };
-  if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
-  var auth = firebase.auth();
+  <script>
+  (function () {
+    // Existing Firebase project connection retained from the previous login page.
+    var firebaseConfig = {
+      apiKey: "AIzaSyAxki2vcYmVeZav7N1WybofdvN3n6Aa0rk",
+      authDomain: "starlane-stream.firebaseapp.com",
+      projectId: "starlane-stream",
+      storageBucket: "starlane-stream.firebasestorage.app",
+      messagingSenderId: "115625325145",
+      appId: "1:115625325145:web:b14025df503bbe2b7d7748"
+    };
 
-  var isSignup = false;
-  var redirectUrl = new URLSearchParams(window.location.search).get('redirect') || 'index.html';
-  
-  var titleEl = document.getElementById('auth-title');
-  var subEl = document.getElementById('auth-sub');
-  var tabLogin = document.getElementById('tab-login');
-  var tabSignup = document.getElementById('tab-signup');
-  var nameGroup = document.getElementById('name-group');
-  var forgotLink = document.getElementById('forgot-link');
-  var submitBtn = document.getElementById('submit-btn');
-  var form = document.getElementById('auth-form');
-  var toastEl = document.getElementById('toast');
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    var auth = firebase.auth();
+    var isSignup = false;
+    var params = new URLSearchParams(window.location.search);
+    var redirectUrl = params.get('redirect') || 'index.html';
 
-  function showToast(msg) {
-    toastEl.textContent = msg;
-    toastEl.classList.add('show');
-    setTimeout(function(){ toastEl.classList.remove('show'); }, 5000);
-  }
+    // Keep redirects on this site; accept relative paths and same-origin URLs only.
+    try {
+      var target = new URL(redirectUrl, window.location.href);
+      if (target.origin !== window.location.origin) redirectUrl = 'index.html';
+      else redirectUrl = target.href;
+    } catch (e) { redirectUrl = 'index.html'; }
 
-  function setMode(signup) {
-    isSignup = signup;
-    form.reset();
-    
-    if (isSignup) {
-      titleEl.textContent = 'Create an account';
-      subEl.textContent = 'Join FORESTBASE to unlock mystery drops.';
-      tabSignup.classList.add('active');
-      tabLogin.classList.remove('active');
-      nameGroup.classList.remove('hidden');
-      forgotLink.classList.add('hidden');
-      submitBtn.textContent = 'Create Account';
-    } else {
-      titleEl.textContent = 'Welcome back';
-      subEl.textContent = 'Sign in to continue to FORESTBASE.';
-      tabLogin.classList.add('active');
-      tabSignup.classList.remove('active');
-      nameGroup.classList.add('hidden');
-      forgotLink.classList.remove('hidden');
-      submitBtn.textContent = 'Sign In';
+    var titleEl = document.getElementById('auth-title');
+    var subEl = document.getElementById('auth-sub');
+    var tabLogin = document.getElementById('tab-login');
+    var tabSignup = document.getElementById('tab-signup');
+    var nameGroup = document.getElementById('name-group');
+    var nameInput = document.getElementById('name-input');
+    var forgotRow = document.getElementById('forgot-row');
+    var forgotLink = document.getElementById('forgot-link');
+    var submitBtn = document.getElementById('submit-btn');
+    var googleBtn = document.getElementById('google-btn');
+    var form = document.getElementById('auth-form');
+    var emailInput = document.getElementById('email-input');
+    var passwordInput = document.getElementById('pw-input');
+    var toastEl = document.getElementById('toast');
+    var toastTimer;
+
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    function showToast(message) {
+      toastEl.textContent = message;
+      toastEl.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 4500);
     }
-  }
 
-  tabLogin.addEventListener('click', function() { setMode(false); });
-  tabSignup.addEventListener('click', function() { setMode(true); });
+    function setBusy(busy, label) {
+      submitBtn.disabled = busy;
+      googleBtn.disabled = busy;
+      submitBtn.innerHTML = busy ? '<span class="spinner" aria-hidden="true"></span>' : label;
+    }
 
-  // EMAIL / PASSWORD SIGN IN
-  form.addEventListener('submit', function(e) {
-    e.preventDefault();
-    var email = document.getElementById('email-input').value;
-    var pw = document.getElementById('pw-input').value;
-    var name = document.getElementById('name-input').value;
+    function setMode(signup) {
+      isSignup = signup;
+      form.reset();
+      tabLogin.classList.toggle('active', !signup);
+      tabSignup.classList.toggle('active', signup);
+      tabLogin.setAttribute('aria-selected', String(!signup));
+      tabSignup.setAttribute('aria-selected', String(signup));
+      nameGroup.classList.toggle('hidden', !signup);
+      nameInput.required = signup;
+      forgotRow.classList.toggle('hidden', signup);
+      passwordInput.autocomplete = signup ? 'new-password' : 'current-password';
+      titleEl.textContent = signup ? 'Create your account' : 'Welcome back';
+      subEl.textContent = signup
+        ? 'Set up your SaleNode account to get started.'
+        : 'Sign in to continue to your SaleNode account.';
+      setBusy(false, signup ? 'Create Account' : 'Sign In');
+    }
 
-    submitBtn.disabled = true;
-    submitBtn.innerHTML = '<div class="spinner"></div>';
+    tabLogin.addEventListener('click', function () { setMode(false); });
+    tabSignup.addEventListener('click', function () { setMode(true); });
 
-    if (isSignup) {
-      auth.createUserWithEmailAndPassword(email, pw)
-        .then(function(cred) {
-          return cred.user.updateProfile({ displayName: name });
-        })
-        .then(function() {
-          showToast('Account created successfully!');
+    form.addEventListener('submit', function (event) {
+      event.preventDefault();
+      var email = emailInput.value.trim();
+      var password = passwordInput.value;
+      var fullName = nameInput.value.trim();
+
+      if (!email || !password || (isSignup && !fullName)) {
+        showToast('Please complete all required fields.');
+        return;
+      }
+      if (isSignup && password.length < 6) {
+        showToast('Your password must be at least 6 characters.');
+        return;
+      }
+
+      setBusy(true, isSignup ? 'Create Account' : 'Sign In');
+      if (isSignup) {
+        auth.createUserWithEmailAndPassword(email, password)
+          .then(function (credential) {
+            return credential.user.updateProfile({ displayName: fullName });
+          })
+          .then(function () {
+            showToast('Your SaleNode account has been created.');
+            window.location.replace(redirectUrl);
+          })
+          .catch(function (error) {
+            showToast(error.message || 'We could not create your account.');
+            setBusy(false, 'Create Account');
+          });
+      } else {
+        auth.signInWithEmailAndPassword(email, password)
+          .then(function () {
+            showToast('Signed in successfully.');
+            window.location.replace(redirectUrl);
+          })
+          .catch(function (error) {
+            showToast(error.message || 'We could not sign you in.');
+            setBusy(false, 'Sign In');
+          });
+      }
+    });
+
+    googleBtn.addEventListener('click', function () {
+      var provider = new firebase.auth.GoogleAuthProvider();
+      googleBtn.disabled = true;
+      submitBtn.disabled = true;
+      auth.signInWithPopup(provider)
+        .then(function () {
+          showToast('Signed in with Google.');
           window.location.replace(redirectUrl);
         })
-        .catch(function(err) {
-          showToast(err.message);
+        .catch(function (error) {
+          if (error.code === 'auth/popup-blocked') {
+            showToast('Please allow popups to continue with Google.');
+          } else if (error.code !== 'auth/cancelled-popup-request' && error.code !== 'auth/popup-closed-by-user') {
+            showToast(error.message || 'Google sign-in could not be completed.');
+          }
+          googleBtn.disabled = false;
           submitBtn.disabled = false;
-          submitBtn.textContent = 'Create Account';
         });
-    } else {
-      auth.signInWithEmailAndPassword(email, pw)
-        .then(function() {
-          showToast('Signed in successfully!');
-          window.location.replace(redirectUrl); 
-        })
-        .catch(function(err) {
-          showToast(err.message);
-          submitBtn.disabled = false;
-          submitBtn.textContent = 'Sign In';
-        });
-    }
-  });
+    });
 
-  // GOOGLE AUTH (FIXED: Uses Popup instead of Redirect to avoid sessionStorage errors)
-  document.getElementById('google-btn').addEventListener('click', function() {
-    var provider = new firebase.auth.GoogleAuthProvider();
-    
-    // We use Popup for ALL devices. It is much more reliable on modern mobile browsers.
-    auth.signInWithPopup(provider)
-      .then(function(result) {
-        showToast('Signed in with Google!');
-        window.location.replace(redirectUrl);
-      })
-      .catch(function(err) {
-        console.error("Google Auth Error:", err);
-        // Handle the case where the browser blocks popups
-        if (err.code === 'auth/popup-blocked') {
-          showToast('Please allow popups for this website to sign in with Google.');
-        } else if (err.code === 'auth/cancelled-popup-request') {
-          // User closed the popup, ignore
-        } else {
-          showToast(err.message);
-        }
-      });
-  });
+    forgotLink.addEventListener('click', function () {
+      var email = emailInput.value.trim();
+      if (!email) {
+        showToast('Enter your email address first, then select Forgot password.');
+        emailInput.focus();
+        return;
+      }
+      forgotLink.disabled = true;
+      auth.sendPasswordResetEmail(email)
+        .then(function () { showToast('Password reset email sent. Check your inbox.'); })
+        .catch(function (error) { showToast(error.message || 'Could not send the reset email.'); })
+        .then(function () { forgotLink.disabled = false; });
+    });
 
-  // FORGOT PASSWORD
-  forgotLink.addEventListener('click', function() {
-    var email = document.getElementById('email-input').value;
-    if (!email) return showToast('Please enter your email address first.');
-    
-    auth.sendPasswordResetEmail(email)
-      .then(function() { showToast('Password reset email sent!'); })
-      .catch(function(err) { showToast(err.message); });
-  });
+    if (params.get('tab') === 'signup') setMode(true);
 
-  // CHECK URL FOR SIGNUP PARAM
-  if (new URLSearchParams(window.location.search).get('tab') === 'signup') {
-    setMode(true);
-  }
-
-  // If the user is ALREADY logged in when they arrive, send them to the store
-  setTimeout(function() {
-    if (auth.currentUser) {
-      window.location.replace(redirectUrl);
-    }
-  }, 500);
-
-  if (window.lucide) lucide.createIcons();
-})();
-</script>
+    // Wait for Firebase to restore its session before deciding whether to redirect.
+    auth.onAuthStateChanged(function (user) {
+      if (user) window.location.replace(redirectUrl);
+    });
+  })();
+  </script>
 </body>
 </html>
