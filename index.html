@@ -1,283 +1,228 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#ffffff">
-  <meta name="description" content="SaleNode connects products, stock, checkout and customers in one practical retail platform. Run your shop using the devices you already own.">
-  <title>SaleNode | Retail, connected</title>
-  <style>
-    :root{
-      --orange:#FF6B00;--orange-dark:#e95f00;--ink:#17191d;--muted:#68717d;
-      --line:#e8eaee;--canvas:#f5f6f8;--white:#fff;--navy:#151c2a;
-      --green:#1b8a55;--shadow:0 22px 65px rgba(18,25,38,.10);
-    }
-    *{box-sizing:border-box}
-    html{scroll-behavior:smooth}
-    body{margin:0;background:#fff;color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-    a{color:inherit;text-decoration:none}
-    button{font:inherit;cursor:pointer}
-    .container{width:min(1160px,calc(100% - 44px));margin:auto}
-    header{height:78px;border-bottom:1px solid #f0f1f3;background:rgba(255,255,255,.94);position:sticky;top:0;z-index:20;backdrop-filter:blur(14px)}
-    .nav{height:100%;display:flex;align-items:center;justify-content:space-between;gap:24px}
-    .brand{display:flex;align-items:center;gap:10px;font-size:23px;font-weight:900;letter-spacing:-1px}
-    .brand svg{width:31px;height:36px;flex:none}
-    .brand-node{color:var(--orange)}
-    .nav-links{display:flex;align-items:center;gap:30px;color:#626b77;font-size:13px;font-weight:650}
-    .nav-links a:hover{color:var(--orange-dark)}
-    .nav-actions{display:flex;align-items:center;gap:10px}
-    .login{font-size:13px;font-weight:700;padding:11px 13px}
-    .btn{display:inline-flex;justify-content:center;align-items:center;gap:9px;border:0;border-radius:10px;padding:13px 18px;font-size:13px;font-weight:800;transition:.18s}
-    .btn-primary{background:var(--orange);color:#fff;box-shadow:0 7px 18px #ff6b0029}
-    .btn-primary:hover{background:var(--orange-dark);transform:translateY(-1px)}
-    .btn-dark{background:var(--ink);color:#fff}
-    .btn-dark:hover{background:#30343c}
-    .btn-light{background:#fff;color:#252a32;border:1px solid var(--line)}
-    .menu-btn{display:none;border:1px solid var(--line);background:#fff;border-radius:9px;padding:9px 11px;font-size:19px}
-    .hero{position:relative;overflow:hidden;padding:84px 0 75px;background:linear-gradient(180deg,#fff 0%,#fbfbfc 100%)}
-    .hero:before{content:"";position:absolute;width:570px;height:570px;border-radius:50%;right:-190px;top:-250px;background:radial-gradient(circle,#ff6b0014 0%,#ff6b0000 68%);pointer-events:none}
-    .hero-grid{display:grid;grid-template-columns:1.02fr .98fr;align-items:center;gap:55px;position:relative}
-    .eyebrow{display:inline-flex;align-items:center;gap:8px;color:#a94a05;background:#fff2e9;border:1px solid #ffe0ca;padding:7px 11px;border-radius:999px;font-size:11px;font-weight:850;letter-spacing:.35px;text-transform:uppercase}
-    .eyebrow i{width:7px;height:7px;background:var(--orange);border-radius:50%}
-    h1{font-size:clamp(43px,5.6vw,68px);line-height:1.04;letter-spacing:-3.6px;margin:21px 0 19px;max-width:650px}
-    h1 span{color:var(--orange)}
-    .hero-copy{font-size:16px;line-height:1.75;color:var(--muted);max-width:535px;margin:0}
-    .hero-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:29px}
-    .hero-note{display:flex;align-items:center;gap:8px;color:#7b838e;font-size:11px;margin-top:19px}
-    .hero-note span{color:var(--green);font-weight:900}
-    .visual{min-height:440px;position:relative;display:grid;place-items:center}
-    .glow{position:absolute;width:390px;height:390px;border-radius:50%;background:#fff0e5;filter:blur(1px)}
-    .mock-window{position:relative;width:min(100%,470px);background:#fff;border:1px solid #e7e9ed;border-radius:19px;box-shadow:var(--shadow);padding:17px;transform:rotate(1deg)}
-    .mock-top{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #eff0f2;padding:1px 1px 14px}
-    .mock-brand{font-weight:900;font-size:13px;letter-spacing:-.3px}
-    .mock-brand span{color:var(--orange)}
-    .mock-dots{display:flex;gap:4px}.mock-dots i{width:6px;height:6px;border-radius:50%;background:#d5d8de}
-    .mock-greeting{padding:19px 2px 13px}
-    .mock-greeting small{color:#89919c;font-size:10px}
-    .mock-greeting strong{display:block;font-size:19px;margin-top:4px;letter-spacing:-.5px}
-    .mock-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
-    .stat{background:#f7f8fa;border:1px solid #f0f1f3;border-radius:11px;padding:12px 10px}
-    .stat small{display:block;color:#818a96;font-size:9px;margin-bottom:7px}
-    .stat strong{font-size:17px;letter-spacing:-.5px}
-    .stat em{display:block;color:var(--green);font-style:normal;font-size:9px;margin-top:5px}
-    .mock-lower{display:grid;grid-template-columns:1.2fr .8fr;gap:10px;margin-top:10px}
-    .mock-panel{border:1px solid #edf0f3;border-radius:11px;padding:13px}
-    .mock-panel h4{font-size:10px;margin:0 0 13px}
-    .bars{height:83px;display:flex;align-items:flex-end;gap:8px;padding:0 4px}
-    .bars i{flex:1;border-radius:4px 4px 0 0;background:#ffd3b5}
-    .bars i:nth-child(1){height:36%}.bars i:nth-child(2){height:57%}.bars i:nth-child(3){height:44%}.bars i:nth-child(4){height:78%;background:var(--orange)}.bars i:nth-child(5){height:62%}.bars i:nth-child(6){height:91%;background:var(--orange)}
-    .product-line{display:flex;align-items:center;gap:7px;margin:9px 0}
-    .product-icon{width:23px;height:23px;border-radius:6px;background:#fff0e6;display:grid;place-items:center;font-size:11px}
-    .product-line span{font-size:9px;color:#68717d;flex:1}
-    .product-line b{font-size:9px}
-    .float-card{position:absolute;background:#fff;border:1px solid #e9ebef;border-radius:12px;box-shadow:0 12px 35px #18202e16;padding:12px 14px;display:flex;align-items:center;gap:10px}
-    .float-card strong{display:block;font-size:11px}.float-card small{display:block;color:#8a929e;font-size:9px;margin-top:3px}
-    .float-icon{width:30px;height:30px;border-radius:9px;background:#eaf7ef;color:var(--green);display:grid;place-items:center;font-weight:900}
-    .float-one{left:-5px;bottom:52px}.float-two{right:-8px;top:62px}
-    .float-two .float-icon{background:#fff0e6;color:var(--orange)}
-    .trust-strip{border-top:1px solid #f0f1f3;border-bottom:1px solid #f0f1f3;padding:22px 0}
-    .trust-inner{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
-    .trust-inner p{font-size:11px;color:#8a929e;margin:0;font-weight:650}
-    .trust-points{display:flex;gap:24px;flex-wrap:wrap}
-    .trust-points span{font-size:11px;color:#59616d;font-weight:750}
-    .trust-points b{color:var(--orange);margin-right:6px}
-    section.content-section{padding:88px 0}
-    .section-head{text-align:center;max-width:680px;margin:0 auto 42px}
-    .kicker{font-size:11px;text-transform:uppercase;letter-spacing:1.2px;color:var(--orange-dark);font-weight:900}
-    h2{font-size:clamp(29px,4vw,43px);letter-spacing:-1.7px;line-height:1.13;margin:12px 0}
-    .section-head p{color:var(--muted);font-size:14px;line-height:1.75;margin:0}
-    .feature-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
-    .feature{border:1px solid var(--line);border-radius:15px;padding:23px;background:#fff;min-height:195px}
-    .feature-icon{width:39px;height:39px;border-radius:11px;background:#fff0e6;color:#c65300;display:grid;place-items:center;font-size:18px;margin-bottom:19px}
-    .feature h3{font-size:15px;margin:0 0 8px}
-    .feature p{font-size:12px;line-height:1.7;color:var(--muted);margin:0}
-    .how-section{background:var(--canvas)}
-    .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
-    .step{background:#fff;border:1px solid #e9ebef;border-radius:14px;padding:21px}
-    .step-no{font-size:11px;font-weight:900;color:var(--orange);background:#fff0e6;border-radius:8px;padding:6px 8px;display:inline-block;margin-bottom:17px}
-    .step h3{font-size:14px;margin:0 0 8px}
-    .step p{font-size:12px;line-height:1.7;color:var(--muted);margin:0}
-    .modes{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-    .mode{border:1px solid var(--line);border-radius:16px;padding:25px;display:flex;gap:17px}
-    .mode-icon{width:43px;height:43px;border-radius:12px;background:#f3f4f6;display:grid;place-items:center;flex:none;font-size:18px}
-    .mode h3{font-size:15px;margin:2px 0 7px}
-    .mode p{font-size:12px;color:var(--muted);line-height:1.7;margin:0}
-    .cta-section{padding:0 0 85px}
-    .cta-panel{background:var(--navy);color:#fff;border-radius:20px;padding:48px;display:flex;align-items:center;justify-content:space-between;gap:25px;position:relative;overflow:hidden}
-    .cta-panel:after{content:"";position:absolute;width:360px;height:360px;border-radius:50%;right:15%;top:-250px;border:1px solid #ffffff13;box-shadow:0 0 0 45px #ffffff08,0 0 0 90px #ffffff05}
-    .cta-copy{position:relative;z-index:1;max-width:600px}
-    .cta-copy h2{font-size:clamp(27px,3vw,38px);margin:0 0 10px}
-    .cta-copy p{font-size:13px;color:#c1c8d3;line-height:1.7;margin:0}
-    .cta-panel .btn{position:relative;z-index:1;white-space:nowrap}
-    footer{border-top:1px solid var(--line);padding:27px 0 35px}
-    .footer-inner{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap}
-    .footer-brand{font-size:16px;font-weight:900;letter-spacing:-.5px}
-    .footer-brand span{color:var(--orange)}
-    .footer-note{font-size:11px;color:#89919d}
-    .footer-links{display:flex;gap:19px;color:#737c88;font-size:11px}
-    .footer-links a:hover{color:var(--orange-dark)}
-    @media(max-width:900px){.hero-grid{gap:25px}.visual{min-height:390px}.float-one{left:-12px}.float-two{right:-4px}.steps{grid-template-columns:repeat(2,1fr)}}
-    @media(max-width:700px){
-      header{height:68px}.container{width:min(100% - 30px,560px)}
-      .menu-btn{display:block}.nav-links{display:none;position:absolute;top:67px;left:0;right:0;background:#fff;border-bottom:1px solid var(--line);padding:17px 22px 20px;flex-direction:column;align-items:flex-start;gap:18px}
-      .nav-links.open{display:flex}.nav-actions{gap:4px}.nav-actions .login{padding:9px}.nav-actions .btn{padding:10px 12px;font-size:11px}
-      .hero{padding:57px 0 43px}.hero-grid{grid-template-columns:1fr;gap:22px}h1{font-size:48px;letter-spacing:-2.7px;margin-top:17px}.hero-copy{font-size:14px}.visual{min-height:365px;margin:0 5px}
-      .mock-window{width:min(100%,450px)}.glow{width:300px;height:300px}.float-one{left:-5px;bottom:23px}.float-two{right:-4px;top:25px}
-      .trust-inner{justify-content:center;text-align:center}.trust-points{justify-content:center;gap:12px 19px}
-      section.content-section{padding:65px 0}.feature-grid{grid-template-columns:1fr 1fr}.feature{padding:18px;min-height:190px}
-      .modes{grid-template-columns:1fr}.cta-panel{padding:30px 24px;align-items:flex-start;flex-direction:column}
-      .cta-section{padding-bottom:60px}
-    }
-    @media(max-width:440px){.nav-actions .login{display:none}.nav-actions .btn{font-size:10px;padding:9px 10px}.brand{font-size:20px}.brand svg{width:27px}
-      h1{font-size:42px}.hero-actions .btn{flex:1}.visual{min-height:315px}.mock-window{padding:12px}.mock-lower{gap:6px}.mock-panel{padding:9px}.float-card{padding:9px}.float-one{left:-7px}.float-two{right:-7px}.feature-grid{grid-template-columns:1fr}.feature{min-height:auto}.steps{grid-template-columns:1fr}.trust-points span{font-size:10px}
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#141414">
+<meta name="description" content="SaleNode — discover products from connected independent shops, browse catalogues and shop with a simple digital checkout.">
+<title>SaleNode — Retail, connected</title>
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 113'%3E%3Cpath fill='%23FF6B00' d='M55 0H100V30H68L30 68H0V31H24L55 0Z'/%3E%3Cpath fill='%23FF6B00' d='M70 45H100V82H75L44 113H0V84H31L70 45Z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@0.453.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.0/dist/confetti.browser.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<style>
+:root{--orange:#FF6B00;--ink:#141414;--muted:#77808c;--line:#e7e9ed;--surface:#fff;--surface2:#f5f6f8;--canvas:#fff;--font-display:'Space Grotesk',sans-serif;--font-body:'Inter',sans-serif;--radius:15px;--shadow:0 14px 38px rgba(20,20,20,.09);--container:1280px}
+*{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth;overflow-x:hidden}body{font-family:var(--font-body);font-size:14px;line-height:1.55;color:var(--ink);background:#fff;min-height:100vh;display:flex;flex-direction:column;overflow-x:hidden}a{color:inherit;text-decoration:none}button,input{font:inherit}button{cursor:pointer;border:0}img{max-width:100%;display:block}.container{width:min(var(--container),calc(100% - 40px));margin:auto}
+.header{position:sticky;top:0;z-index:50;background:rgba(20,20,20,.97);backdrop-filter:blur(18px);color:#fff;border-bottom:1px solid #ffffff18}.nav-top{max-width:var(--container);margin:auto;padding:13px 20px;display:flex;align-items:center;gap:20px}.brand{display:flex;align-items:center;gap:10px;font:700 21px var(--font-display);white-space:nowrap}.brand svg{width:29px;height:34px}.brand-node{color:var(--orange)}.search-form{flex:1;max-width:610px;position:relative;margin:auto}.search-form svg{position:absolute;left:16px;top:50%;transform:translateY(-50%);width:18px;color:#9ba2ad}.search-form input{width:100%;border:1px solid #34383f;background:#22252a;color:#fff;border-radius:999px;padding:13px 18px 13px 44px;outline:none}.search-form input:focus{border-color:var(--orange);box-shadow:0 0 0 3px #ff6b0028}.nav-actions{display:flex;align-items:center;gap:9px}.nav-btn{display:inline-flex;align-items:center;gap:8px;padding:10px 13px;border:1px solid #393d44;border-radius:10px;background:#22252a;color:#fff;font-weight:700;font-size:12px;white-space:nowrap}.nav-btn:hover{border-color:var(--orange);color:#ff9a55}.cart-btn{position:relative;width:42px;height:42px;display:grid;place-items:center;border-radius:50%;background:#22252a;border:1px solid #393d44}.cart-btn svg{width:19px}.cart-count{position:absolute;right:-5px;top:-5px;min-width:19px;height:19px;padding:0 4px;border-radius:99px;background:var(--orange);color:#fff;font-size:10px;font-weight:800;display:grid;place-items:center}.notif-wrap{position:relative;display:none}.notif-btn{width:42px;height:42px;border-radius:50%;background:#22252a;border:1px solid #393d44;color:#fff;display:grid;place-items:center;position:relative}.notif-dot{display:none;position:absolute;right:0;top:0;width:10px;height:10px;border-radius:50%;background:var(--orange);border:2px solid #141414}.notif-menu{display:none;position:absolute;right:0;top:52px;width:320px;max-width:calc(100vw - 24px);background:#202329;border:1px solid #3a3e45;border-radius:14px;padding:14px;box-shadow:var(--shadow);z-index:100}.notif-menu.open{display:block}.notif-head{display:flex;justify-content:space-between;align-items:center;color:#fff;padding-bottom:10px;border-bottom:1px solid #3a3e45;margin-bottom:10px}.notif-item{padding:11px;border-radius:9px;background:#2b2f36;margin-bottom:8px}.notif-item h4{font-size:13px;color:#fff;margin-bottom:4px}.notif-item p{font-size:12px;color:#b6bdc7}.notif-item small{display:block;color:#929ba8;margin-top:6px;font-size:10px}
+.tabs{max-width:var(--container);margin:auto;padding:0 20px;display:flex;gap:3px;overflow-x:auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}.tab{padding:13px 16px;color:#aeb4bd;font:600 13px var(--font-display);white-space:nowrap;border-bottom:3px solid transparent}.tab:hover,.tab.active{color:#fff;border-color:var(--orange)}.tab.sell{color:#fff;font-weight:700}.tab.sell svg{width:15px;vertical-align:middle;color:var(--orange)}
+.hero{position:relative;min-height:570px;display:flex;align-items:center;background:#141414;color:#fff;overflow:hidden;padding:78px 0}.hero-bg{position:absolute;inset:0}.hero-slide{position:absolute;inset:0;background-position:center;background-size:cover;opacity:0;transform:scale(1);transition:opacity 1.4s ease,transform 6s linear}.hero-slide.active{opacity:.48;transform:scale(1.06)}.hero-overlay{position:absolute;inset:0;background:linear-gradient(90deg,rgba(15,16,18,.97) 0%,rgba(15,16,18,.76) 56%,rgba(15,16,18,.48) 100%),linear-gradient(0deg,#141414 0%,transparent 42%)}.hero-inner{position:relative;z-index:2;width:min(var(--container),calc(100% - 40px));margin:auto}.eyebrow{display:inline-flex;align-items:center;gap:8px;padding:8px 13px;border:1px solid #ff6b0066;background:#ff6b001c;color:#ff9a55;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;margin-bottom:22px}.eyebrow svg{width:15px}.hero h1{font:700 clamp(40px,6vw,70px)/1.03 var(--font-display);letter-spacing:-2.8px;max-width:790px;margin-bottom:20px}.hero h1 span{color:var(--orange)}.hero p{max-width:620px;color:#c1c5cc;font-size:16px;line-height:1.75;margin-bottom:34px}.hero-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;max-width:1000px}.hero-card{padding:22px;border-radius:var(--radius);border:1px solid #ffffff35;background:#15171bc9;backdrop-filter:blur(15px);display:flex;flex-direction:column;gap:10px;transition:.25s}.hero-card:hover{transform:translateY(-5px);border-color:var(--orange);box-shadow:0 15px 35px #0005}.hero-icon{width:42px;height:42px;border-radius:11px;background:#ff6b0020;border:1px solid #ff6b0055;color:#ff8b3b;display:grid;place-items:center}.hero-icon svg{width:20px}.hero-card strong{font:700 18px var(--font-display)}.hero-card small{font-size:12px;color:#b7bdc7;line-height:1.5}
+.section{padding:54px 0}.section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:15px;flex-wrap:wrap;margin-bottom:23px}.section-head h2{font:700 clamp(21px,3vw,28px) var(--font-display);letter-spacing:-.8px;display:flex;align-items:center;gap:10px}.section-head h2 svg{width:23px;color:var(--orange)}.see-all{font-size:12px;font-weight:800;color:#bd5100;display:flex;align-items:center;gap:6px}.see-all svg{width:15px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:19px}.product-card{border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:#fff;display:flex;flex-direction:column;cursor:pointer;transition:.25s;animation:fade .35s ease both}.product-card:hover{transform:translateY(-5px);box-shadow:var(--shadow);border-color:#ffb17c}.product-img{aspect-ratio:1/1;background:#f2f3f5 center/cover no-repeat;position:relative}.badge{position:absolute;top:12px;left:12px;background:#17191d;color:#fff;padding:5px 9px;border-radius:6px;font-size:10px;font-weight:800;text-transform:uppercase}.badge.trending{background:#fff0e6;color:#b94c00;border:1px solid #ffd5b7}.product-body{padding:16px;display:flex;flex-direction:column;gap:8px;flex:1}.product-title{font-size:13px;font-weight:750;line-height:1.4;min-height:36px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.product-meta{font-size:11px;color:#87909c}.product-foot{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-top:auto;padding-top:9px}.price{font:700 16px ui-monospace,monospace}.product-actions{display:flex;align-items:center;gap:6px}.qty{display:flex;align-items:center;border:1px solid var(--line);border-radius:7px;overflow:hidden}.qty button{background:#f4f5f7;padding:6px 8px;font-weight:800}.qty span{min-width:23px;text-align:center;font:700 11px ui-monospace}.add-btn,.buy-btn{background:#17191d;color:#fff;padding:8px 11px;border-radius:7px;font-size:11px;font-weight:800}.add-btn:hover{background:var(--orange)}.buy-btn{background:var(--orange);color:#fff}.skeleton{border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}.sk-img{aspect-ratio:1;background:linear-gradient(90deg,#f1f2f4,#e5e7eb,#f1f2f4);background-size:200% 100%;animation:shimmer 1.3s infinite}.sk-body{padding:16px;display:grid;gap:10px}.sk-line{height:12px;border-radius:4px;background:#eceef1}.sk-line.w80{width:80%}.sk-line.w60{width:60%}.empty{grid-column:1/-1;text-align:center;padding:45px 20px;border:1px dashed var(--line);border-radius:var(--radius);color:#7d8793}.empty h3{color:#24272d;font:700 20px var(--font-display);margin-bottom:7px}.empty p{font-size:13px}
+.banner{background:#17191d;color:#fff;border-radius:20px;padding:52px 25px;text-align:center;position:relative;overflow:hidden}.banner:before{content:"";position:absolute;width:430px;height:430px;left:50%;top:50%;transform:translate(-50%,-50%);background:radial-gradient(circle,#ff6b002b,transparent 68%)}.banner h2,.banner p,.banner a{position:relative}.banner h2{font:700 clamp(24px,4vw,36px) var(--font-display);margin-bottom:12px}.banner p{max-width:620px;margin:0 auto 25px;color:#b8bec8;font-size:14px}.btn-orange{display:inline-flex;align-items:center;gap:8px;padding:13px 22px;border-radius:10px;background:var(--orange);color:#fff;font-size:13px;font-weight:800}.btn-orange:hover{background:#e85e00}.about{padding:70px 0;border-top:1px solid var(--line)}.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:45px;align-items:center}.about h2{font:700 clamp(28px,4vw,42px)/1.1 var(--font-display);letter-spacing:-1.4px;margin-bottom:17px}.about p{font-size:14px;color:#68717d;line-height:1.8;margin-bottom:12px}.contact{background:#17191d;color:#fff;border-radius:20px;padding:38px;text-align:center}.contact h3{font:700 24px var(--font-display);margin-bottom:10px}.contact p{color:#b8bec8;margin-bottom:20px}.contact a{color:#ff9a55;font-weight:800}
+.footer{margin-top:auto;background:#141414;color:#aab0ba;padding:55px 0 35px}.footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:35px}.footer-brand{display:flex;align-items:center;gap:10px;color:#fff;font:700 21px var(--font-display);margin-bottom:14px}.footer-brand svg{width:29px;height:34px}.footer-desc{max-width:310px;font-size:12px;line-height:1.8}.footer-col h4{color:#fff;font:700 13px var(--font-display);margin-bottom:12px}.footer-col a{display:block;padding:6px 0;font-size:12px}.footer-col a:hover{color:#ff9a55}.toast-container{position:fixed;right:18px;top:85px;z-index:200;display:grid;gap:8px}.toast{background:#17191d;color:#fff;padding:13px 17px;border-radius:10px;border-left:4px solid var(--orange);box-shadow:var(--shadow);transform:translateX(130%);transition:.3s;display:flex;align-items:center;gap:9px}.toast.show{transform:translateX(0)}.toast svg{color:#ff9a55;width:17px}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}@keyframes shimmer{to{background-position:-200% 0}}
+@media(max-width:850px){.nav-top{flex-wrap:wrap;gap:11px}.search-form{order:3;max-width:none;flex-basis:100%}.hero{min-height:unset;padding:65px 0}.hero-cards{grid-template-columns:1fr}.hero-card{padding:17px}.footer-grid{grid-template-columns:1fr 1fr}.about-grid{grid-template-columns:1fr;gap:25px}}
+@media(max-width:560px){.container{width:calc(100% - 30px)}.nav-top{padding:11px 15px}.brand{font-size:19px}.nav-btn{padding:9px 10px;font-size:11px}.nav-btn .label{display:none}.tabs{padding:0 12px}.tab{padding:12px 13px}.hero h1{font-size:39px;letter-spacing:-1.8px}.hero p{font-size:14px}.section{padding:40px 0}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.product-body{padding:11px}.product-foot{align-items:flex-start;flex-direction:column}.product-actions{width:100%}.add-btn,.buy-btn{flex:1}.qty{flex:none}.footer-grid{grid-template-columns:1fr;gap:25px}.contact{padding:28px 20px}.banner{padding:40px 18px}.notif-menu{right:-54px}}
+</style>
 </head>
 <body>
-<header>
-  <div class="container nav">
+<div class="toast-container" id="toast-container"></div>
+<header class="header">
+  <div class="nav-top">
     <a class="brand" href="index.html" aria-label="SaleNode home">
       <svg viewBox="0 0 100 113" aria-hidden="true"><path fill="#FF6B00" d="M55 0H100V30H68L30 68H0V31H24L55 0Z"/><path fill="#FF6B00" d="M70 45H100V82H75L44 113H0V84H31L70 45Z"/></svg>
       <span>Sale<span class="brand-node">Node</span></span>
     </a>
-    <nav class="nav-links" id="navLinks">
-      <a href="#platform">Platform</a><a href="#how-it-works">How it works</a><a href="#selling-modes">Selling modes</a>
-    </nav>
+    <form class="search-form" id="searchForm"><i data-lucide="search"></i><input id="search-bar" type="search" placeholder="Search products and shops..." aria-label="Search products and shops"></form>
     <div class="nav-actions">
-      <a class="login" href="login.html">Log in</a>
-      <a class="btn btn-primary" href="login.html?mode=signup">Get started <span>→</span></a>
-      <button class="menu-btn" id="menuBtn" aria-label="Open navigation" aria-expanded="false">☰</button>
+      <div class="notif-wrap" id="notif-wrapper">
+        <button class="notif-btn" id="notif-btn" aria-label="Notifications"><i data-lucide="bell"></i><span class="notif-dot" id="notif-badge"></span></button>
+        <div class="notif-menu" id="notif-dropdown"><div class="notif-head"><strong>Notifications</strong><button id="close-notif" aria-label="Close">×</button></div><div id="notif-list"></div></div>
+      </div>
+      <a href="login.html" class="nav-btn" id="user-btn"><i data-lucide="user" id="user-icon"></i><span class="label" id="user-text">Sign in</span></a>
+      <a href="cart.html" class="cart-btn" aria-label="Shopping cart"><i data-lucide="shopping-bag"></i><span class="cart-count" id="cart-count">0</span></a>
     </div>
   </div>
+  <nav class="tabs" aria-label="Product categories">
+    <a class="tab active" href="browse.html">All products</a>
+    <a class="tab" href="browse.html?category=Groceries">Groceries</a>
+    <a class="tab" href="browse.html?category=Fashion">Fashion</a>
+    <a class="tab" href="browse.html?category=Electronics">Electronics</a>
+    <a class="tab" href="browse.html?category=Home">Home</a>
+    <a class="tab" href="browse.html?category=Other">Other</a>
+    <a class="tab sell" href="shops.html"><i data-lucide="store"></i> Your shops</a>
+  </nav>
 </header>
 
-<main>
-  <section class="hero">
-    <div class="container hero-grid">
-      <div>
-        <div class="eyebrow"><i></i> Retail, connected</div>
-        <h1>Your shop.<br>One connected <span>system.</span></h1>
-        <p class="hero-copy">SaleNode brings your products, stock, checkout and customer experience together. Run everyday retail operations using the smartphones and computers you already have.</p>
-        <div class="hero-actions">
-          <a class="btn btn-primary" href="login.html?mode=signup">Get started <span>→</span></a>
-          <a class="btn btn-light" href="#how-it-works">See how it works</a>
-        </div>
-        <div class="hero-note"><span>✓</span> No dedicated scanner hardware required to get started.</div>
-      </div>
-      <div class="visual" aria-label="Illustration of a retail management dashboard">
-        <div class="glow"></div>
-        <div class="mock-window">
-          <div class="mock-top"><div class="mock-brand">Sale<span>Node</span> <small style="font-weight:500;color:#8b929d">/ Shop overview</small></div><div class="mock-dots"><i></i><i></i><i></i></div></div>
-          <div class="mock-greeting"><small>YOUR BUSINESS AT A GLANCE</small><strong>Shop overview</strong></div>
-          <div class="mock-stats">
-            <div class="stat"><small>Products</small><strong>—</strong><em>Catalogue</em></div>
-            <div class="stat"><small>Stock alerts</small><strong>—</strong><em>Inventory</em></div>
-            <div class="stat"><small>Sales today</small><strong>—</strong><em>Transactions</em></div>
-          </div>
-          <div class="mock-lower">
-            <div class="mock-panel"><h4>Sales activity</h4><div class="bars"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
-            <div class="mock-panel"><h4>Quick access</h4>
-              <div class="product-line"><div class="product-icon">▤</div><span>Products</span><b>→</b></div>
-              <div class="product-line"><div class="product-icon">▥</div><span>Inventory</span><b>→</b></div>
-              <div class="product-line"><div class="product-icon">▣</div><span>Checkout</span><b>→</b></div>
-            </div>
-          </div>
-        </div>
-        <div class="float-card float-one"><div class="float-icon">✓</div><div><strong>Connected operations</strong><small>Products to checkout</small></div></div>
-        <div class="float-card float-two"><div class="float-icon">⌁</div><div><strong>Use your own devices</strong><small>Phone, tablet or computer</small></div></div>
-      </div>
-    </div>
-  </section>
-
-  <div class="trust-strip">
-    <div class="container trust-inner">
-      <p>MADE FOR PRACTICAL, EVERYDAY SELLING</p>
-      <div class="trust-points"><span><b>✓</b> Product catalogue</span><span><b>✓</b> Stock visibility</span><span><b>✓</b> Flexible checkout</span><span><b>✓</b> Buyer storefront</span></div>
+<section class="hero">
+  <div class="hero-bg" id="heroBg"></div><div class="hero-overlay"></div>
+  <div class="hero-inner">
+    <span class="eyebrow"><i data-lucide="zap"></i> Retail, connected</span>
+    <h1>Everything your shop needs.<br><span>Connected in one place.</span></h1>
+    <p>Discover products from connected shops, browse their catalogues and shop with a simple digital experience. SaleNode connects products, stock, checkout and customers.</p>
+    <div class="hero-cards">
+      <a class="hero-card" href="browse.html"><span class="hero-icon"><i data-lucide="shopping-bag"></i></span><strong>Explore products</strong><small>Browse available products and discover what participating shops have to offer.</small></a>
+      <a class="hero-card" href="shops.html"><span class="hero-icon"><i data-lucide="store"></i></span><strong>Manage your shop</strong><small>Sign in, choose a shop and manage its products, inventory and sales.</small></a>
+      <a class="hero-card" href="login.html?mode=signup"><span class="hero-icon"><i data-lucide="scan-line"></i></span><strong>Get started with SaleNode</strong><small>Bring your retail operations together using the devices you already own.</small></a>
     </div>
   </div>
+</section>
 
-  <section class="content-section" id="platform">
-    <div class="container">
-      <div class="section-head">
-        <div class="kicker">One connected platform</div>
-        <h2>More than a checkout screen.</h2>
-        <p>Keep the important parts of your retail operation connected, from the moment products arrive to the moment a customer completes a purchase.</p>
-      </div>
-      <div class="feature-grid">
-        <article class="feature"><div class="feature-icon">▤</div><h3>Product catalogue</h3><p>Organise products, categories, prices, barcodes and descriptions in one place.</p></article>
-        <article class="feature"><div class="feature-icon">▥</div><h3>Inventory management</h3><p>Record incoming stock, follow stock levels and identify products that need attention.</p></article>
-        <article class="feature"><div class="feature-icon">▣</div><h3>Flexible checkout</h3><p>Support staff-assisted selling and customer self-checkout workflows.</p></article>
-        <article class="feature"><div class="feature-icon">⌗</div><h3>Scan with a smartphone</h3><p>Use a compatible phone camera to scan product barcodes without buying a dedicated scanner.</p></article>
-        <article class="feature"><div class="feature-icon">◫</div><h3>Your shop storefront</h3><p>Give customers a digital catalogue with your shop identity, products and shopping flow.</p></article>
-        <article class="feature"><div class="feature-icon">↗</div><h3>Business visibility</h3><p>Bring product, stock and sales information together to make day-to-day decisions easier.</p></article>
-      </div>
-    </div>
-  </section>
-
-  <section class="content-section how-section" id="how-it-works">
-    <div class="container">
-      <div class="section-head">
-        <div class="kicker">How it works</div>
-        <h2>From stock arrival to completed sale.</h2>
-        <p>A straightforward workflow that connects your shop floor, your team and your customers.</p>
-      </div>
-      <div class="steps">
-        <article class="step"><span class="step-no">STEP 01</span><h3>Add your products</h3><p>Set up product details, barcodes, categories, buying prices and selling prices.</p></article>
-        <article class="step"><span class="step-no">STEP 02</span><h3>Record your stock</h3><p>Capture stock received and keep quantities updated as stock moves through the shop.</p></article>
-        <article class="step"><span class="step-no">STEP 03</span><h3>Serve your customers</h3><p>Use staff-assisted checkout or offer a customer-facing digital shopping experience.</p></article>
-        <article class="step"><span class="step-no">STEP 04</span><h3>Complete the sale</h3><p>Record the transaction, update stock and provide the customer with a receipt.</p></article>
-      </div>
-    </div>
-  </section>
-
-  <section class="content-section" id="selling-modes">
-    <div class="container">
-      <div class="section-head">
-        <div class="kicker">Flexible ways to sell</div>
-        <h2>Your shop can work its way.</h2>
-        <p>Different businesses have different checkout routines. SaleNode is being designed to support more than one way to serve a customer.</p>
-      </div>
-      <div class="modes">
-        <article class="mode"><div class="mode-icon">♙</div><div><h3>Staff-assisted checkout</h3><p>Your staff scan or select products, confirm the basket and record the payment at the counter.</p></div></article>
-        <article class="mode"><div class="mode-icon">⌗</div><div><h3>Customer self-checkout</h3><p>Customers use their own phone to browse and scan products, then follow the shop's checkout and verification process.</p></div></article>
-        <article class="mode"><div class="mode-icon">◫</div><div><h3>Digital storefront</h3><p>Share your shop catalogue so customers can discover products and prepare orders online.</p></div></article>
-        <article class="mode"><div class="mode-icon">▧</div><div><h3>Unbarcoded products</h3><p>Use a visual product catalogue to select items that do not have manufacturer barcodes.</p></div></article>
-      </div>
-    </div>
-  </section>
-
-  <section class="cta-section">
-    <div class="container">
-      <div class="cta-panel">
-        <div class="cta-copy"><h2>Bring your shop operations together.</h2><p>Set up your SaleNode account and start building your shop workspace.</p></div>
-        <a class="btn btn-primary" href="login.html?mode=signup">Create your account <span>→</span></a>
-      </div>
-    </div>
-  </section>
-</main>
-
-<footer>
-  <div class="container footer-inner">
-    <div><div class="footer-brand">Sale<span>Node</span></div><div class="footer-note">Retail, connected.</div></div>
-    <div class="footer-links"><a href="legal.html">Legal & privacy</a><a href="login.html">Log in</a></div>
-    <div class="footer-note">© <span id="year"></span> SaleNode. All rights reserved.</div>
+<section class="section" id="trending" style="padding-bottom:0">
+  <div class="container">
+    <div class="section-head"><h2><i data-lucide="flame"></i> Trending products</h2><a class="see-all" href="browse.html?filter=trending">See all <i data-lucide="arrow-right"></i></a></div>
+    <div class="grid" id="trendingGrid"></div>
   </div>
-</footer>
+</section>
+<section class="section" id="shop">
+  <div class="container">
+    <div class="section-head"><h2><i data-lucide="sparkles"></i> Recently added</h2><a class="see-all" href="browse.html">Browse all <i data-lucide="arrow-right"></i></a></div>
+    <div class="grid" id="productsGrid">
+      <div class="skeleton"><div class="sk-img"></div><div class="sk-body"><div class="sk-line w80"></div><div class="sk-line w60"></div></div></div>
+      <div class="skeleton"><div class="sk-img"></div><div class="sk-body"><div class="sk-line w80"></div><div class="sk-line w60"></div></div></div>
+      <div class="skeleton"><div class="sk-img"></div><div class="sk-body"><div class="sk-line w80"></div><div class="sk-line w60"></div></div></div>
+    </div>
+  </div>
+</section>
+<section class="section" style="padding-top:0">
+  <div class="container"><div class="banner">
+    <h2>Run your shop with SaleNode</h2>
+    <p>Manage products, stock and checkout from the smartphones and computers you already own. Start with your shop workspace and grow from there.</p>
+    <a class="btn-orange" href="shops.html">Open your shop workspace <i data-lucide="arrow-right"></i></a>
+  </div></div>
+</section>
+<section class="about" id="about"><div class="container"><div class="about-grid">
+  <div><h2>Retail, connected.</h2><p>SaleNode is a retail, self-checkout and inventory ecosystem designed for independent shops, small retailers and sellers. It brings product management, stock control, selling and buyer experiences into one connected platform.</p><p>Use the devices you already own. Add the tools your business needs as you grow.</p></div>
+  <div class="contact"><h3>Need help or want to partner?</h3><p>Contact the SaleNode team for platform questions, onboarding and business enquiries.</p><a href="mailto:support@salenode.co.za">Contact SaleNode</a></div>
+</div></div></section>
+<footer class="footer"><div class="container"><div class="footer-grid">
+  <div><div class="footer-brand"><svg viewBox="0 0 100 113" aria-hidden="true"><path fill="#FF6B00" d="M55 0H100V30H68L30 68H0V31H24L55 0Z"/><path fill="#FF6B00" d="M70 45H100V82H75L44 113H0V84H31L70 45Z"/></svg>SaleNode</div><p class="footer-desc">Retail, connected. Products, inventory, checkout and customer experiences in one ecosystem.</p></div>
+  <div class="footer-col"><h4>Discover</h4><a href="browse.html">Browse products</a><a href="browse.html?filter=trending">Trending products</a><a href="cart.html">Your cart</a></div>
+  <div class="footer-col"><h4>For shops</h4><a href="shops.html">Shop workspace</a><a href="login.html?mode=signup">Create an account</a><a href="legal.html">Terms and policies</a></div>
+  <div class="footer-col"><h4>SaleNode</h4><a href="#about">About</a><a href="mailto:support@salenode.co.za">Contact</a><a href="account.html">My account</a></div>
+</div></div></footer>
 
 <script>
-  const menuBtn=document.getElementById('menuBtn');
-  const navLinks=document.getElementById('navLinks');
-  menuBtn.addEventListener('click',()=>{
-    const open=navLinks.classList.toggle('open');
-    menuBtn.setAttribute('aria-expanded',String(open));
-    menuBtn.textContent=open?'×':'☰';
-  });
-  navLinks.querySelectorAll('a').forEach(link=>link.addEventListener('click',()=>{
-    navLinks.classList.remove('open');
-    menuBtn.setAttribute('aria-expanded','false');
-    menuBtn.textContent='☰';
-  }));
-  document.getElementById('year').textContent=new Date().getFullYear();
+(function(){
+'use strict';
+const firebaseConfig={
+  apiKey:"AIzaSyAxki2vcYmVeZav7N1WybofdvN3n6Aa0rk",
+  authDomain:"starlane-stream.firebaseapp.com",
+  projectId:"starlane-stream",
+  storageBucket:"starlane-stream.firebasestorage.app",
+  messagingSenderId:"115625325145",
+  appId:"1:115625325145:web:b14025df503bbe2b7d7748"
+};
+const $=id=>document.getElementById(id);
+const safe=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=v=>'R '+(Number(v)||0).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,',');
+function icons(){if(window.lucide)lucide.createIcons()}
+window.showToast=function(message,icon='check-circle'){
+  const el=document.createElement('div');el.className='toast';el.innerHTML='<i data-lucide="'+safe(icon)+'"></i><span>'+safe(message)+'</span>';$('toast-container').appendChild(el);icons();
+  requestAnimationFrame(()=>el.classList.add('show'));setTimeout(()=>{el.classList.remove('show');setTimeout(()=>el.remove(),350)},3200);
+};
+let db=null,auth=null,allProducts=[];
+const HERO_IMAGES=[
+'https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=1600&q=80&auto=format&fit=crop',
+'https://images.unsplash.com/photo-1519389950473-47ba0277781c?w=1600&q=80&auto=format&fit=crop',
+'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=1600&q=80&auto=format&fit=crop',
+'https://images.unsplash.com/photo-1485827404703-89b55fcc595e?w=1600&q=80&auto=format&fit=crop',
+'https://images.unsplash.com/photo-1504384308090-c894fdcc538d?w=1600&q=80&auto=format&fit=crop'
+];
+function initHero(){const root=$('heroBg');let slides=[];HERO_IMAGES.forEach((url,i)=>{const d=document.createElement('div');d.className='hero-slide'+(i===0?' active':'');d.style.backgroundImage="url('"+url+"')";root.appendChild(d);slides.push(d)});let n=0;setInterval(()=>{n=(n+1)%slides.length;slides.forEach((s,i)=>s.classList.toggle('active',i===n))},4500)}
+function cartKey(){return 'salenode_cart'}
+function readCart(){try{return JSON.parse(localStorage.getItem(cartKey())||'[]')}catch(e){return []}}
+function updateCart(){const cart=readCart();$('cart-count').textContent=cart.reduce((n,x)=>n+(Number(x.quantity)||0),0)}
+window.adjustCardQty=function(btn,change){const span=btn.parentElement.querySelector('.qty-val');const n=Number(span.textContent)||1;span.textContent=Math.max(1,Math.min(10,n+change))};
+window.quickAdd=function(p,qty){
+  const cart=readCart();const id=p.id;const found=cart.find(x=>x.id===id&&!x.size);
+  const price=Number(p.sellingPrice??p.price)||0;
+  if(found)found.quantity=(Number(found.quantity)||0)+qty;
+  else cart.push({id,name:p.name||'Product',price,imageUrl:p.imageUrl||p.imageCover||'',sellerId:p.shopId||p.sellerId||null,shopId:p.shopId||null,quantity:qty});
+  localStorage.setItem(cartKey(),JSON.stringify(cart));updateCart();showToast('Added to your cart','shopping-bag');
+};
+function productCard(p,index){
+  const card=document.createElement('article');card.className='product-card';card.style.animationDelay=(index*.045)+'s';
+  const image=p.imageUrl||p.imageCover||'https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?w=700&q=80&auto=format&fit=crop';
+  const price=Number(p.sellingPrice??p.price)||0;const trending=p.isTrending===true||p.isViral===true;
+  const badge=trending?'<span class="badge trending">Trending</span>':(p.badge?'<span class="badge">'+safe(p.badge)+'</span>':'');
+  card.innerHTML='<div class="product-img" style="background-image:url(&quot;'+safe(image)+'&quot;)">'+badge+'</div><div class="product-body"><div class="product-title">'+safe(p.name||'Unnamed product')+'</div><div class="product-meta">'+safe(p.category||'Product')+'</div><div class="product-foot"><span class="price">'+money(price)+'</span><div class="product-actions"><div class="qty"><button type="button" aria-label="Decrease quantity">−</button><span class="qty-val">1</span><button type="button" aria-label="Increase quantity">+</button></div><button class="add-btn" type="button">Add</button></div></div></div>';
+  card.querySelectorAll('.qty button')[0].addEventListener('click',e=>{e.stopPropagation();adjustCardQty(e.currentTarget,-1)});
+  card.querySelectorAll('.qty button')[1].addEventListener('click',e=>{e.stopPropagation();adjustCardQty(e.currentTarget,1)});
+  card.querySelector('.add-btn').addEventListener('click',e=>{e.stopPropagation();quickAdd(p,Number(card.querySelector('.qty-val').textContent)||1)});
+  card.addEventListener('click',e=>{if(e.target.closest('button'))return;location.href='product.html?id='+encodeURIComponent(p.id)});
+  return card;
+}
+function renderGrid(target,items,emptyTitle,emptyText){
+  const grid=$(target);grid.innerHTML='';
+  if(!items.length){grid.innerHTML='<div class="empty"><h3>'+safe(emptyTitle)+'</h3><p>'+safe(emptyText)+'</p></div>';return}
+  items.forEach((p,i)=>grid.appendChild(productCard(p,i)));icons();
+}
+async function loadProducts(){
+  if(!db){renderGrid('trendingGrid',[],'Products will appear here','Connect Firebase to load published shop products.');renderGrid('productsGrid',[],'Products are not available yet','Published products from participating shops will appear here.');return}
+  try{
+    // SaleNode product records are scoped to a shop with shopId. Only active products are shown publicly.
+    const snap=await db.collection('products').get();
+    allProducts=snap.docs.map(d=>({id:d.id,...d.data()})).filter(p=>p.active!==false&&p.isPublished!==false);
+    const trending=allProducts.filter(p=>p.isTrending===true||p.isViral===true).slice(0,4);
+    const recent=[...allProducts].sort((a,b)=>{
+      const ta=a.createdAt&&a.createdAt.toMillis?a.createdAt.toMillis():0;
+      const tb=b.createdAt&&b.createdAt.toMillis?b.createdAt.toMillis():0;
+      return tb-ta;
+    }).slice(0,4);
+    if(!trending.length)$('trending').style.display='none';else renderGrid('trendingGrid',trending,'No trending products','');
+    renderGrid('productsGrid',recent,'No products have been published yet','When shops add active products, they can appear in this section.');
+  }catch(err){
+    console.error('SaleNode product loading failed:',err);
+    renderGrid('trendingGrid',[],'Could not load trending products','Check Firestore access and the products collection.');
+    renderGrid('productsGrid',[],'Could not load products','Check Firestore access and the products collection.');
+  }
+}
+function listenNotifications(user){
+  if(!user||!db)return;
+  db.collection('global_notifications').orderBy('createdAt','desc').limit(5).onSnapshot(snapshot=>{
+    const wrap=$('notif-wrapper'),badge=$('notif-badge'),list=$('notif-list');
+    if(snapshot.empty){wrap.style.display='none';return}
+    const last=Number(localStorage.getItem('salenode_last_notif')||0);let unread=false,html='';
+    snapshot.forEach(doc=>{
+      const n=doc.data()||{};const start=n.activeFrom&&n.activeFrom.toMillis?n.activeFrom.toMillis():0;if(Date.now()<start)return;
+      const time=n.createdAt&&n.createdAt.toMillis?n.createdAt.toMillis():Date.now();if(time>last)unread=true;
+      const date=n.createdAt&&n.createdAt.toDate?n.createdAt.toDate().toLocaleDateString():'Recently';
+      html+='<div class="notif-item"><h4>'+safe(n.title||'Update')+'</h4><p>'+safe(n.message||'')+'</p><small>'+safe(date)+'</small></div>';
+    });
+    if(!html){wrap.style.display='none';return}
+    wrap.style.display='block';list.innerHTML=html;badge.style.display=unread?'block':'none';
+    const newest=snapshot.docs[0].data()||{};
+    if(unread&&window.confetti&&newest.theme==='snow')confetti({particleCount:100,spread:120,origin:{y:0},colors:['#fff','#e2e8f0']});
+    if(unread&&window.confetti&&newest.theme==='fireworks')confetti({particleCount:100,spread:100,origin:{y:.5},colors:['#FF6B00','#fff']});
+    const created=newest.createdAt&&newest.createdAt.toMillis?newest.createdAt.toMillis():0;if(created)localStorage.setItem('salenode_last_notif',String(created));
+  },err=>console.warn('Notifications unavailable:',err));
+}
+$('notif-btn').addEventListener('click',e=>{e.stopPropagation();$('notif-dropdown').classList.toggle('open');$('notif-badge').style.display='none'});
+$('close-notif').addEventListener('click',()=>$('notif-dropdown').classList.remove('open'));
+document.addEventListener('click',e=>{if(!e.target.closest('.notif-wrap'))$('notif-dropdown').classList.remove('open')});
+function initAuth(){
+  try{
+    if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
+    auth=firebase.auth();db=firebase.firestore();
+    auth.onAuthStateChanged(user=>{
+      const btn=$('user-btn'),icon=$('user-icon'),label=$('user-text');
+      if(user){btn.href='account.html';icon.setAttribute('data-lucide','user-check');label.textContent='Account';listenNotifications(user)}
+      else{btn.href='login.html';icon.setAttribute('data-lucide','user');label.textContent='Sign in';$('notif-wrapper').style.display='none'}
+      icons();
+    });
+  }catch(err){console.error('Firebase initialization failed:',err);showToast('Some account features are unavailable','alert-circle')}
+}
+$('searchForm').addEventListener('submit',e=>{e.preventDefault();location.href='browse.html?search='+encodeURIComponent($('search-bar').value.trim())});
+document.addEventListener('DOMContentLoaded',()=>{icons();initHero();updateCart();initAuth();loadProducts();});
+})();
 </script>
 </body>
-</html>
+  </html>
