@@ -1,396 +1,341 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta name="theme-color" content="#030407" />
-<title>Loading Product... · FORESTBASE</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#ffffff">
+  <title>Products | SaleNode</title>
+  <style>
+    :root {
+      --orange:#FF6B00; --ink:#171717; --muted:#707784; --line:#e7e9ee;
+      --canvas:#f5f6f8; --white:#fff; --green:#16834a; --red:#c93636;
+      --shadow:0 12px 34px rgba(20,25,35,.07);
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--canvas);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    button,input,select,textarea{font:inherit}
+    button{cursor:pointer}
+    .app{min-height:100vh;display:grid;grid-template-columns:250px 1fr}
+    aside{background:#fff;border-right:1px solid var(--line);padding:25px 17px;display:flex;flex-direction:column;gap:28px}
+    .brand{display:flex;align-items:center;gap:10px;padding:0 10px;font-size:21px;font-weight:850;letter-spacing:-.8px}
+    .brand-mark{width:31px;height:35px}
+    .brand-node{color:var(--orange)}
+    .shop-chip{margin:0 7px;padding:12px;border:1px solid var(--line);border-radius:13px;background:#fafafa}
+    .shop-chip small{display:block;color:var(--muted);font-size:11px;margin-bottom:4px}
+    .shop-chip strong{display:block;font-size:13px;overflow-wrap:anywhere}
+    nav{display:grid;gap:5px}
+    nav a{display:flex;align-items:center;gap:12px;padding:11px 13px;border-radius:10px;text-decoration:none;color:#596170;font-size:13px;font-weight:650}
+    nav a.active{background:#fff0e6;color:#b94e00}
+    nav a:hover{background:#f5f6f8}
+    .nav-icon{width:18px;text-align:center;font-size:16px}
+    .side-bottom{margin-top:auto;display:grid;gap:7px}
+    .side-bottom a,.side-bottom button{border:0;background:transparent;text-align:left;padding:10px 13px;color:#626b78;text-decoration:none;font-size:13px;border-radius:9px}
+    .side-bottom a:hover,.side-bottom button:hover{background:#f5f6f8}
+    main{min-width:0;padding:30px clamp(18px,4vw,48px) 50px}
+    .topline{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:27px}
+    .crumb{font-size:12px;color:var(--muted)}
+    .crumb b{color:var(--ink)}
+    .account{font-size:12px;color:#626b78;background:#fff;border:1px solid var(--line);padding:9px 12px;border-radius:999px}
+    .heading{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;margin-bottom:22px}
+    h1{font-size:clamp(26px,3vw,34px);letter-spacing:-1.2px;margin:0 0 7px}
+    .sub{margin:0;color:var(--muted);font-size:14px}
+    .primary{border:0;background:var(--orange);color:#fff;font-weight:750;padding:12px 17px;border-radius:11px;box-shadow:0 5px 14px #ff6b0029}
+    .primary:hover{background:#e95f00}
+    .secondary{border:1px solid var(--line);background:#fff;color:#343b46;font-weight:650;padding:10px 13px;border-radius:10px}
+    .toolbar{display:flex;gap:10px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);padding:13px;border-radius:15px;margin-bottom:15px}
+    .search{position:relative;flex:1;min-width:190px}
+    .search input{width:100%;padding:11px 13px 11px 37px;border:1px solid var(--line);border-radius:10px;outline:none}
+    .search span{position:absolute;left:13px;top:9px;color:#8a929e}
+    select,.field input,.field textarea{border:1px solid var(--line);border-radius:10px;padding:11px 12px;background:#fff;color:#28303a;outline:none}
+    select:focus,input:focus,textarea:focus{border-color:#ff9a55;box-shadow:0 0 0 3px #ff6b0014}
+    .toolbar select{min-width:145px}
+    .summary{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px;padding:5px 2px 13px}
+    .table-wrap{background:#fff;border:1px solid var(--line);border-radius:15px;overflow:hidden;box-shadow:var(--shadow)}
+    table{width:100%;border-collapse:collapse;text-align:left}
+    th{background:#fafbfc;color:#7a8290;font-size:10px;text-transform:uppercase;letter-spacing:.7px;font-weight:750;padding:14px 16px}
+    td{padding:14px 16px;border-top:1px solid #eef0f3;font-size:13px;vertical-align:middle}
+    .product{display:flex;align-items:center;gap:11px;min-width:190px}
+    .thumb{width:43px;height:43px;border-radius:10px;background:#f1f2f4;display:grid;place-items:center;color:#9299a4;font-size:17px;overflow:hidden;flex:none}
+    .thumb img{width:100%;height:100%;object-fit:cover}
+    .product strong{display:block;font-size:13px}
+    .product small{display:block;color:#8a929e;font-size:11px;margin-top:3px}
+    .stock{display:inline-flex;padding:5px 8px;border-radius:99px;background:#eaf7ef;color:#167344;font-size:11px;font-weight:700}
+    .stock.low{background:#fff4df;color:#9a6200}
+    .stock.out{background:#ffeded;color:#b52d2d}
+    .actions{display:flex;gap:7px}
+    .mini{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 9px;color:#535d6a;font-size:11px;font-weight:650}
+    .mini.delete{color:var(--red)}
+    .empty{padding:55px 20px;text-align:center;color:var(--muted)}
+    .empty .symbol{font-size:34px;margin-bottom:12px}
+    .empty h3{color:var(--ink);margin:0 0 7px}
+    .empty p{font-size:13px;margin:0 0 18px}
+    .mobile-nav{display:none}
+    .modal-backdrop{position:fixed;inset:0;background:#12172280;display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
+    .modal-backdrop.show{display:flex}
+    .modal{width:min(620px,100%);max-height:92vh;overflow:auto;background:#fff;border-radius:18px;box-shadow:0 25px 80px #0003}
+    .modal-head{display:flex;justify-content:space-between;align-items:center;padding:20px 23px;border-bottom:1px solid var(--line)}
+    .modal-head h2{margin:0;font-size:19px}
+    .close{border:0;background:#f2f3f5;border-radius:8px;width:32px;height:32px;font-size:19px}
+    form{padding:21px 23px 23px}
+    .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    .field{display:grid;gap:6px}
+    .field.full{grid-column:1/-1}
+    .field label{font-size:12px;font-weight:700;color:#454d59}
+    .field input,.field textarea{width:100%;min-width:0}
+    .field textarea{min-height:75px;resize:vertical}
+    .hint{font-size:11px;color:#89919d;line-height:1.45}
+    .form-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:20px}
+    .toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#20242b;color:#fff;padding:11px 16px;border-radius:10px;font-size:13px;transition:.2s;z-index:20;max-width:calc(100% - 30px)}
+    .toast.show{opacity:1;transform:translate(-50%,0)}
+    .loading{padding:35px;text-align:center;color:var(--muted);font-size:13px}
+    @media(max-width:850px){.app{grid-template-columns:1fr}aside{display:none}main{padding:20px 15px 85px}.mobile-nav{display:flex;position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);justify-content:space-around;padding:9px 4px calc(9px + env(safe-area-inset-bottom));z-index:5}.mobile-nav a{font-size:10px;color:#626b78;text-decoration:none;text-align:center}.mobile-nav a span{display:block;font-size:17px;margin-bottom:3px}.mobile-nav a.active{color:#c65300;font-weight:800}.heading{align-items:flex-start;flex-direction:column}.heading .primary{width:100%}.table-wrap{overflow-x:auto}table{min-width:760px}}
+    @media(max-width:520px){.topline{margin-bottom:20px}.account{font-size:10px}.toolbar{padding:10px}.toolbar select{flex:1}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.modal-head,form{padding-left:17px;padding-right:17px}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 100 113" aria-hidden="true"><path fill="#FF6B00" d="M55 0H100V30H68L30 68H0V31H24L55 0Z"/><path fill="#FF6B00" d="M70 45H100V82H75L44 113H0V84H31L70 45Z"/></svg>
+      <span>Sale<span class="brand-node">Node</span></span>
+    </div>
+    <div class="shop-chip"><small>MANAGING SHOP</small><strong id="shopName">Loading shop…</strong></div>
+    <nav>
+      <a href="dashboard.html"><span class="nav-icon">▦</span>Overview</a>
+      <a class="active" href="products.html"><span class="nav-icon">▤</span>Products</a>
+      <a href="inventory.html"><span class="nav-icon">▥</span>Inventory</a>
+      <a href="pos.html"><span class="nav-icon">▣</span>Point of sale</a>
+      <a href="sales.html"><span class="nav-icon">↗</span>Sales</a>
+      <a href="storefront.html"><span class="nav-icon">◫</span>Storefront</a>
+      <a href="customers.html"><span class="nav-icon">♙</span>Customers</a>
+      <a href="staff.html"><span class="nav-icon">♧</span>Staff</a>
+      <a href="settings.html"><span class="nav-icon">⚙</span>Shop settings</a>
+    </nav>
+    <div class="side-bottom">
+      <a href="shops.html">↔ Switch shop</a>
+      <a href="account.html">♙ Personal account</a>
+      <button id="signOutBtn">↪ Sign out</button>
+    </div>
+  </aside>
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-<script src="https://unpkg.com/lucide@0.453.0/dist/umd/lucide.min.js"></script>
+  <main>
+    <div class="topline">
+      <div class="crumb">Shop workspace / <b>Products</b></div>
+      <div class="account" id="userEmail">Your SaleNode account</div>
+    </div>
+    <section class="heading">
+      <div><h1>Products</h1><p class="sub">Build and manage the catalogue for this shop.</p></div>
+      <button class="primary" id="addProductBtn">＋ Add product</button>
+    </section>
+    <section class="toolbar">
+      <div class="search"><span>⌕</span><input id="searchInput" type="search" placeholder="Search product name or barcode…"></div>
+      <select id="categoryFilter" aria-label="Filter by category"><option value="">All categories</option></select>
+      <select id="statusFilter" aria-label="Filter by stock status"><option value="">All stock levels</option><option value="in">In stock</option><option value="low">Low stock</option><option value="out">Out of stock</option></select>
+    </section>
+    <div class="summary"><span id="productCount">Loading products…</span><span>Prices shown in South African rand (ZAR)</span></div>
+    <section class="table-wrap">
+      <div id="loadingState" class="loading">Loading your products…</div>
+      <div id="emptyState" class="empty" hidden><div class="symbol">▤</div><h3>No products yet</h3><p>Add your first product to start building this shop's catalogue.</p><button class="primary" id="emptyAddBtn">Add your first product</button></div>
+      <table id="productsTable" hidden>
+        <thead><tr><th>Product</th><th>Category</th><th>Barcode / SKU</th><th>Selling price</th><th>Stock</th><th>Actions</th></tr></thead>
+        <tbody id="productsBody"></tbody>
+      </table>
+      <div id="noResults" class="empty" hidden><h3>No matching products</h3><p>Try changing your search or filters.</p></div>
+    </section>
+  </main>
+</div>
+
+<nav class="mobile-nav">
+  <a href="dashboard.html"><span>▦</span>Home</a>
+  <a class="active" href="products.html"><span>▤</span>Products</a>
+  <a href="inventory.html"><span>▥</span>Stock</a>
+  <a href="pos.html"><span>▣</span>Sell</a>
+  <a href="account.html"><span>♙</span>Account</a>
+</nav>
+
+<div class="modal-backdrop" id="productModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal">
+    <div class="modal-head"><h2 id="modalTitle">Add product</h2><button class="close" id="closeModal" aria-label="Close">×</button></div>
+    <form id="productForm">
+      <div class="form-grid">
+        <div class="field full"><label for="pName">Product name *</label><input id="pName" required maxlength="120" placeholder="e.g. 500ml Still Water"></div>
+        <div class="field"><label for="pCategory">Category</label><input id="pCategory" maxlength="60" placeholder="e.g. Drinks"></div>
+        <div class="field"><label for="pBarcode">Barcode / SKU</label><input id="pBarcode" maxlength="80" placeholder="Scan or enter code"></div>
+        <div class="field"><label for="pCost">Buying price (R)</label><input id="pCost" type="number" min="0" step="0.01" placeholder="0.00"></div>
+        <div class="field"><label for="pPrice">Selling price (R) *</label><input id="pPrice" type="number" min="0" step="0.01" required placeholder="0.00"></div>
+        <div class="field"><label for="pStock">Opening stock quantity</label><input id="pStock" type="number" min="0" step="1" value="0"></div>
+        <div class="field"><label for="pLowStock">Low-stock alert level</label><input id="pLowStock" type="number" min="0" step="1" value="5"></div>
+        <div class="field full"><label for="pImage">Product image URL (optional)</label><input id="pImage" type="url" placeholder="https://…"><span class="hint">For this first version, use an image URL. Image upload/storage can be added separately.</span></div>
+        <div class="field full"><label for="pDescription">Description (optional)</label><textarea id="pDescription" maxlength="500" placeholder="Short product description"></textarea></div>
+      </div>
+      <p class="hint">Opening stock is recorded on this product record in this first version. A full stock-movement ledger will be implemented in Inventory.</p>
+      <div class="form-actions"><button type="button" class="secondary" id="cancelModal">Cancel</button><button class="primary" type="submit" id="saveProductBtn">Save product</button></div>
+    </form>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<!-- Firebase compat SDK. Keep this version aligned with the other SaleNode pages. -->
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-
-<style>
-  :root { 
-    --ink-black: #030407; --silver-glass: #AAB0C4; --bright-lime: #A3FF12;
-    --surface: #FFFFFF; --surface-2: #F1F3F7; --border: #E2E5EB;
-    --text: #111827; --text-muted: #6B7280;
-    --font-display: 'Space Grotesk', sans-serif; --font-body: 'Inter', system-ui, sans-serif; --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { background: #FAFBFC; color: var(--text); font-family: var(--font-body); -webkit-font-smoothing: antialiased; display: flex; flex-direction: column; min-height: 100vh; }
-  a { text-decoration: none; color: inherit; }
-
-  .header-wrapper{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.95);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);}
-  .nav-top{max-width:1300px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;}
-  .nav-brand{display:inline-flex;align-items:center;gap:10px;font-family:var(--font-display);font-weight:700;font-size:20px;color:var(--ink-black);letter-spacing:-0.03em;}
-  .nav-brand svg{width:28px;height:34px;}
-  .nav-search-form{flex:1;max-width:600px;position:relative;display:flex;}
-  .nav-search-form input{width:100%;padding:12px 20px 12px 48px;border-radius:999px;border:2px solid transparent;background:var(--surface-2);font-size:14px;font-weight:500;transition:all .2s;}
-  .nav-search-form input:focus{outline:none;border-color:var(--bright-lime);background:#fff;box-shadow:0 0 0 4px rgba(163,255,18,.2);}
-  .nav-search-form svg{position:absolute;left:18px;top:50%;transform:translateY(-50%);color:var(--silver-glass);width:20px;height:20px;}
-  .nav-actions{display:flex;gap:12px;align-items:center;}
-  .btn-icon{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;background:var(--surface-2);color:var(--ink-black);transition:0.2s;}
-  .btn-icon:hover{background:var(--border);}
-  .cart-btn{position:relative;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;background:var(--ink-black);color:#fff;transition:all .2s;box-shadow:0 4px 12px rgba(0,0,0,0.2);}
-  .cart-btn:hover{background:#1F222C;transform:scale(1.05);}
-  .cart-badge{position:absolute;top:-4px;right:-4px;background:var(--bright-lime);color:var(--ink-black);font-size:11px;font-weight:900;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;border:2px solid #fff;}
-
-  .breadcrumbs { max-width: 1300px; margin: 0 auto; padding: 24px 20px 0; font-size: 13px; color: var(--text-muted); display: flex; gap: 8px; align-items: center; }
-  .container { max-width: 1300px; margin: 0 auto; padding: 24px 20px 60px; width: 100%; flex: 1; }
-  .product-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: start; margin-bottom: 60px; }
-  @media (max-width: 860px) { .product-layout { grid-template-columns: 1fr; gap: 32px; } }
-  .gallery { display: flex; flex-direction: column; gap: 16px; }
-  .main-image { width: 100%; aspect-ratio: 1/1; background: var(--surface-2) center/cover no-repeat; border-radius: 24px; border: 1px solid var(--border); box-shadow: 0 20px 40px rgba(0,0,0,0.05); transition: transform 0.3s; }
-  .main-image:hover { transform: scale(1.02); }
-  .thumbnails { display: flex; gap: 12px; }
-  .thumb { width: 80px; height: 80px; border-radius: 12px; background: var(--surface-2) center/cover no-repeat; border: 2px solid transparent; cursor: pointer; transition: 0.2s; opacity: 0.7; }
-  .thumb:hover, .thumb.active { border-color: var(--bright-lime); opacity: 1; }
-  .details { display: flex; flex-direction: column; gap: 20px; padding-top: 10px; }
-  .badge { display: inline-block; background: rgba(163,255,18,0.15); color: #5c9e00; padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; width: fit-content; }
-  .title { font-family: var(--font-display); font-size: clamp(28px, 4vw, 40px); font-weight: 700; line-height: 1.1; color: var(--ink-black); }
-  .rating-row { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--text-muted); }
-  .stars { display: flex; gap: 2px; color: #FBBF24; }
-  .stars svg { width: 16px; height: 16px; fill: #FBBF24; }
-  .price-row { display: flex; align-items: flex-end; gap: 12px; padding: 16px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
-  .price { font-family: var(--mono); font-size: 32px; font-weight: 700; color: var(--ink-black); }
-  .old-price { font-family: var(--mono); font-size: 18px; color: var(--text-muted); text-decoration: line-through; margin-bottom: 4px; }
-  .description { font-size: 15px; line-height: 1.6; color: var(--text-muted); }
-  .meta-info { display: flex; gap: 20px; font-size: 13px; color: var(--text-muted); margin-top: 10px; }
-  .meta-info span { display: flex; align-items: center; gap: 6px; }
-  .edd-badge { background: rgba(163,255,18,0.1); border: 1px solid rgba(163,255,18,0.3); color: #5c9e00; padding: 12px 16px; border-radius: 10px; display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; }
-
-  /* 🔥 SIZES UI */
-  .size-selector { margin-top: 16px; }
-  .size-label { font-size: 14px; font-weight: 600; margin-bottom: 8px; display: block; color: var(--ink-black); }
-  .size-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
-  .size-btn { padding: 10px 20px; border: 1px solid var(--border); border-radius: 8px; background: #fff; font-weight: 600; font-size: 14px; cursor: pointer; transition: 0.2s; }
-  .size-btn:hover { border-color: var(--ink-black); }
-  .size-btn.active { background: var(--ink-black); color: var(--bright-lime); border-color: var(--ink-black); }
-
-  .actions { display: flex; flex-direction: column; gap: 16px; margin-top: 10px; }
-  .qty-selector { display: flex; align-items: center; border: 1px solid var(--border); border-radius: 10px; width: fit-content; overflow: hidden; }
-  .qty-btn { padding: 12px 16px; background: var(--surface-2); border: none; font-size: 18px; font-weight: 600; cursor: pointer; transition: 0.2s; }
-  .qty-btn:hover { background: var(--border); }
-  .qty-input { width: 50px; text-align: center; border: none; font-family: var(--mono); font-size: 16px; font-weight: 700; outline: none; }
-  .btn-group { display: flex; gap: 12px; flex-wrap: wrap; }
-  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 16px 24px; border-radius: 12px; font-size: 16px; font-weight: 700; cursor: pointer; transition: all 0.2s; border: none; font-family: var(--font-display); flex: 1; min-width: 160px; }
-  .btn-add { background: var(--ink-black); color: #fff; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
-  .btn-add:hover { background: #1F222C; transform: translateY(-2px); }
-  .btn-buy { background: var(--bright-lime); color: var(--ink-black); box-shadow: 0 8px 24px rgba(163,255,18,0.3); }
-  .btn-buy:hover { background: #BDFF53; transform: translateY(-2px); }
-  .btn-instagram { background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%); color: #fff; text-decoration: none; }
-  .btn-instagram:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(220, 39, 67, 0.4); }
-  .trust-badges { display: flex; gap: 20px; margin-top: 10px; font-size: 13px; color: var(--text-muted); flex-wrap: wrap; }
-  .trust-item { display: flex; align-items: center; gap: 6px; }
-  .trust-item svg { width: 16px; height: 16px; color: var(--bright-lime); }
-
-  .reviews-section { background: #fff; border: 1px solid var(--border); border-radius: 24px; padding: 40px; margin-top: 20px; }
-  .reviews-header { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 1px solid var(--border); padding-bottom: 24px; margin-bottom: 32px; flex-wrap: wrap; gap: 16px; }
-  .reviews-header h2 { font-family: var(--font-display); font-size: 24px; font-weight: 700; color: var(--ink-black); }
-  .reviews-grid { display: grid; grid-template-columns: 1fr 1.5fr; gap: 48px; align-items: start; }
-  @media (max-width: 860px) { .reviews-grid { grid-template-columns: 1fr; gap: 32px; } }
-  .review-form-container h3 { font-size: 18px; font-weight: 600; margin-bottom: 16px; color: var(--ink-black); }
-  .review-form { display: flex; flex-direction: column; gap: 16px; }
-  .star-rating-input { display: flex; gap: 8px; margin-bottom: 8px; }
-  .star-rating-input input { display: none; }
-  .star-rating-input label { cursor: pointer; color: #E5E7EB; transition: 0.2s; }
-  .star-rating-input label svg { width: 28px; height: 28px; }
-  .star-rating-input input:checked ~ label { color: #FBBF24; }
-  .star-rating-input label:hover, .star-rating-input label:hover ~ label { color: #FBBF24; fill: #FBBF24; }
-  .form-textarea { width: 100%; padding: 16px; border: 1px solid var(--border); border-radius: 12px; font-family: var(--font-body); font-size: 14px; min-height: 120px; resize: vertical; background: var(--surface-2); }
-  .form-textarea:focus { outline: none; border-color: var(--bright-lime); background: #fff; }
-  .btn-submit-review { background: var(--ink-black); color: #fff; border: none; padding: 14px; border-radius: 10px; font-weight: 700; cursor: pointer; transition: 0.2s; font-family: var(--font-display); font-size: 15px; }
-  .btn-submit-review:hover { background: var(--bright-lime); color: var(--ink-black); }
-  .login-prompt { text-align: center; padding: 24px; background: var(--surface-2); border-radius: 12px; border: 1px dashed var(--border); }
-  .login-prompt p { color: var(--text-muted); margin-bottom: 12px; }
-  .login-prompt a { color: var(--ink-black); font-weight: 700; text-decoration: underline; }
-  .review-list { display: flex; flex-direction: column; gap: 20px; }
-  .review-card { padding-bottom: 20px; border-bottom: 1px solid var(--border); }
-  .review-card:last-child { border-bottom: none; padding-bottom: 0; }
-  .review-meta { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
-  .reviewer-avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--ink-black); color: var(--bright-lime); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; }
-  .reviewer-name { font-weight: 600; color: var(--ink-black); font-size: 14px; }
-  .review-date { font-size: 12px; color: var(--text-muted); }
-  .review-stars { display: flex; gap: 2px; margin-bottom: 8px; color: #FBBF24; }
-  .review-stars svg { width: 14px; height: 14px; fill: #FBBF24; }
-  .review-text { font-size: 14px; color: var(--text-muted); line-height: 1.6; }
-  #page-loader { position: fixed; inset: 0; background: #FAFBFC; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 9999; transition: opacity 0.4s; }
-  .spinner { width: 40px; height: 40px; border: 3px solid rgba(163,255,18,0.2); border-top-color: var(--bright-lime); border-radius: 50%; animation: spin 1s linear infinite; }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  #toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 9999; display: flex; flex-direction: column; gap: 10px; }
-  .toast { background: var(--ink-black); color: #fff; padding: 16px 20px; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); display: flex; align-items: center; gap: 12px; transform: translateX(120%); transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1); border-left: 4px solid var(--bright-lime); }
-  .toast.show { transform: translateX(0); }
-  .toast svg { color: var(--bright-lime); width: 20px; height: 20px; }
-  .toast span { font-weight: 500; font-size: 14px; }
-</style>
-</head>
-<body>
-
-<div id="toast-container"></div>
-<div id="page-loader"><div class="spinner"></div><p style="margin-top: 16px; font-family: var(--font-display); font-weight: 600; color: var(--ink-black);">Uncovering the mystery...</p></div>
-
-<header class="header-wrapper">
-  <div class="nav-top">
-    <a href="index.html" class="nav-brand"><svg viewBox="0 0 60 74"><path d="M30 4 L54 46 H6 Z" fill="#030407" /><path d="M30 22 L44 46 H16 Z" fill="#A3FF12" /><path d="M10 52 H50 V64 H10 Z" fill="#AAB0C4" /><path d="M20 56 H40 V60 H20 Z" fill="#030407" /></svg>FORESTBASE</a>
-    <form class="nav-search-form" onsubmit="event.preventDefault(); window.location.href='browse.html?search=' + encodeURIComponent(document.getElementById('search-bar').value);">
-      <i data-lucide="search"></i><input type="text" id="search-bar" placeholder="Search the forest..." />
-    </form>
-    <div class="nav-actions">
-      <a href="login.html" class="btn-icon" id="user-btn"><i data-lucide="user" id="user-icon" style="width:20px; height:20px;"></i></a>
-      <a href="cart.html" class="cart-btn"><i data-lucide="shopping-bag" style="width:20px; height:20px;"></i><span class="cart-badge" id="cart-count">0</span></a>
-    </div>
-  </div>
-</header>
-
-<div class="breadcrumbs">
-  <a href="index.html">Home</a> <i data-lucide="chevron-right" style="width:14px;"></i>
-  <a href="browse.html">Products</a> <i data-lucide="chevron-right" style="width:14px;"></i>
-  <span id="breadcrumb-title">Loading...</span>
-</div>
-
-<div class="container" id="product-container" style="display: none;">
-  <div class="product-layout">
-    <div class="gallery">
-      <div class="main-image" id="main-image"></div>
-      <div class="thumbnails" id="thumbnails-container"></div>
-    </div>
-
-    <div class="details">
-      <div class="badge" id="p-badge" style="display: none;"></div>
-      <h1 class="title" id="p-title">Product Name</h1>
-      
-      <div class="rating-row">
-        <div class="stars" id="p-stars-display"><i data-lucide="star"></i><i data-lucide="star"></i><i data-lucide="star"></i><i data-lucide="star"></i><i data-lucide="star"></i></div>
-        <span id="p-reviews">Loading reviews...</span>
-      </div>
-
-      <div class="price-row">
-        <div class="price" id="p-price">R 0.00</div>
-        <div class="old-price" id="p-old-price" style="display: none;"></div>
-      </div>
-
-      <p class="description" id="p-desc">Product description loading...</p>
-      
-      <div class="meta-info">
-        <span id="p-ships-from"><i data-lucide="truck" style="width:14px;"></i> Loading...</span>
-        <span id="p-category"><i data-lucide="tag" style="width:14px;"></i> Loading...</span>
-      </div>
-
-      <!-- 🔥 SIZE SELECTOR INJECTED HERE -->
-      <div class="size-selector" id="size-selector-wrap" style="display: none;">
-        <label class="size-label">Select Size</label>
-        <div class="size-buttons" id="size-buttons"></div>
-      </div>
-
-      <div class="actions">
-        <div class="qty-selector">
-          <button class="qty-btn" id="qty-minus">−</button>
-          <input type="text" class="qty-input" id="qty-input" value="1" readonly>
-          <button class="qty-btn" id="qty-plus">+</button>
-        </div>
-        <div class="btn-group">
-          <button class="btn btn-add" onclick="addToCart('add')"><i data-lucide="shopping-cart" style="width:20px;"></i> Add to Cart</button>
-          <button class="btn btn-buy" onclick="addToCart('buy')">Buy Now</button>
-          <a href="#" id="p-external-link" class="btn btn-instagram" target="_blank" style="display: none;"><i data-lucide="instagram" style="width:20px;"></i> View on Instagram</a>
-        </div>
-      </div>
-
-      <div class="trust-badges">
-        <div class="trust-item"><i data-lucide="shield-check"></i> Secure Checkout</div>
-        <div class="trust-item"><i data-lucide="refresh-cw"></i> 30-Day Returns</div>
-      </div>
-    </div>
-  </div>
-
-  <div class="reviews-section">
-    <div class="reviews-header">
-      <h2>Customer Reviews</h2>
-      <button class="btn-submit-review" onclick="document.getElementById('review-text').focus()" style="padding: 10px 20px; font-size:14px;">Write a Review</button>
-    </div>
-    <div class="reviews-grid">
-      <div class="review-form-container" id="review-form-wrapper"></div>
-      <div class="review-list" id="reviews-list"><p style="color:var(--text-muted);">Loading reviews...</p></div>
-    </div>
-  </div>
-</div>
-
 <script>
-(function(){
-  var firebaseConfig = { apiKey: "AIzaSyAxki2vcYmVeZav7N1WybofdvN3n6Aa0rk", authDomain: "starlane-stream.firebaseapp.com", projectId: "starlane-stream", storageBucket: "starlane-stream.firebasestorage.app", messagingSenderId: "115625325145", appId: "1:115625325145:web:b14025df503bbe2b7d7748" };
-  if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
-  var auth = firebase.auth(); var db = firebase.firestore();
-
-  var currentProduct = null; var currentUser = null; var productReviews = []; var selectedSize = null;
-
-  function money(v){ return 'R ' + parseFloat(v).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
-  function refreshIcons(){if(window.lucide)lucide.createIcons();}
-
-  window.showToast = function(message, icon) {
-    var container = document.getElementById('toast-container'); var toast = document.createElement('div'); toast.className = 'toast';
-    toast.innerHTML = `<i data-lucide="${icon || 'check-circle'}"></i> <span>${message}</span>`;
-    container.appendChild(toast); refreshIcons();
-    setTimeout(() => toast.classList.add('show'), 10);
-    setTimeout(() => { toast.classList.remove('show'); setTimeout(() => toast.remove(), 400); }, 3500);
+  /*
+    IMPORTANT SETUP:
+    Paste the SAME firebaseConfig object used by shops.html and dashboard.html below.
+    Do not create a new Firebase project or use a different project configuration.
+  */
+  const firebaseConfig = {
+    apiKey: "PASTE_EXISTING_FIREBASE_API_KEY",
+    authDomain: "starlane-stream.firebaseapp.com",
+    projectId: "starlane-stream",
+    storageBucket: "starlane-stream.appspot.com",
+    messagingSenderId: "PASTE_EXISTING_MESSAGING_SENDER_ID",
+    appId: "1:115625325145:web:b14025df503bbe2b7d7748"
   };
 
-  auth.onAuthStateChanged(function(user) {
-    currentUser = user; var userBtn = document.getElementById('user-btn'); var userIcon = document.getElementById('user-icon');
-    if (user) { userBtn.href = "account.html"; userIcon.setAttribute('data-lucide', 'user-check'); userIcon.style.color = 'var(--bright-lime)'; }
-    else { userBtn.href = "login.html"; userIcon.setAttribute('data-lucide', 'user'); userIcon.style.color = 'var(--ink-black)'; }
-    if (currentProduct) { loadReviews(currentProduct.id); } else { renderReviewForm(false); }
-    refreshIcons();
-  });
-
-  function updateCartBadge() { var cart = JSON.parse(localStorage.getItem('forestbase_cart') || '[]'); var total = cart.reduce((sum, item) => sum + item.quantity, 0); document.getElementById('cart-count').textContent = total; }
-
-  function loadProduct() {
-    var urlParams = new URLSearchParams(window.location.search); var productId = urlParams.get('id');
-    if (!productId) { window.location.href = 'index.html'; return; }
-
-    db.collection('products').doc(productId).get().then(function(doc) {
-      if (!doc.exists) { document.getElementById('page-loader').innerHTML = '<h2 style="color:var(--ink-black);">Product not found</h2><a href="index.html" style="margin-top:20px;color:var(--bright-lime);font-weight:700;">Go Home</a>'; return; }
-      currentProduct = { id: doc.id, ...doc.data() };
-      
-      document.title = currentProduct.name + ' · FORESTBASE';
-      document.getElementById('breadcrumb-title').textContent = currentProduct.name;
-      document.getElementById('p-title').textContent = currentProduct.name;
-      document.getElementById('p-desc').textContent = currentProduct.description || "No description provided.";
-      document.getElementById('p-price').textContent = money(currentProduct.price);
-      document.getElementById('p-ships-from').innerHTML = `<i data-lucide="truck" style="width:14px;"></i> Ships from: ${currentProduct.shipsFrom || 'Local'}`;
-      document.getElementById('p-category').innerHTML = `<i data-lucide="tag" style="width:14px;"></i> ${currentProduct.category || 'General'}`;
-      
-      // 🔥 POPULATE SIZES
-      if (currentProduct.sizes && currentProduct.sizes.length > 0) {
-        document.getElementById('size-selector-wrap').style.display = 'block';
-        var sizeContainer = document.getElementById('size-buttons');
-        sizeContainer.innerHTML = '';
-        currentProduct.sizes.forEach(function(size) {
-          var btn = document.createElement('button');
-          btn.className = 'size-btn';
-          btn.textContent = size;
-          btn.onclick = function() {
-            document.querySelectorAll('.size-btn').forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-            selectedSize = size;
-          };
-          sizeContainer.appendChild(btn);
-        });
+  const $ = (id) => document.getElementById(id);
+  let auth, db, currentUser, currentShopId, currentShop, productDocs = [], editingId = null;
+  const money = value => new Intl.NumberFormat('en-ZA',{style:'currency',currency:'ZAR'}).format(Number(value)||0);
+  const safe = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function toast(message){const el=$('toast');el.textContent=message;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),3000);}
+  function openModal(doc){
+    editingId=doc ? doc.id : null;
+    $('modalTitle').textContent=doc?'Edit product':'Add product';
+    $('pName').value=doc?.name||''; $('pCategory').value=doc?.category||'';
+    $('pBarcode').value=doc?.barcode||doc?.sku||''; $('pCost').value=doc?.costPrice??'';
+    $('pPrice').value=doc?.sellingPrice??''; $('pStock').value=doc?.stockQty??0;
+    $('pLowStock').value=doc?.lowStockThreshold??5; $('pImage').value=doc?.imageUrl||'';
+    $('pDescription').value=doc?.description||'';
+    $('productModal').classList.add('show'); $('pName').focus();
+  }
+  function closeModal(){$('productModal').classList.remove('show');$('productForm').reset();editingId=null;$('pStock').value=0;$('pLowStock').value=5;}
+  function stockState(p){
+    const qty=Number(p.stockQty)||0, threshold=Number(p.lowStockThreshold??5);
+    if(qty<=0)return ['out','Out of stock'];
+    if(qty<=threshold)return ['low','Low stock'];
+    return ['in','In stock'];
+  }
+  function render(){
+    const term=$('searchInput').value.trim().toLowerCase(), cat=$('categoryFilter').value, status=$('statusFilter').value;
+    const filtered=productDocs.filter(p=>{
+      const matchText=!term || [p.name,p.barcode,p.sku,p.category].some(v=>String(v||'').toLowerCase().includes(term));
+      const matchCat=!cat||p.category===cat, matchStatus=!status||stockState(p)[0]===status;
+      return matchText&&matchCat&&matchStatus&&p.active!==false;
+    });
+    $('productCount').textContent=`${filtered.length} product${filtered.length===1?'':'s'} shown · ${productDocs.filter(p=>p.active!==false).length} total`;
+    $('loadingState').hidden=true;
+    $('emptyState').hidden=productDocs.some(p=>p.active!==false);
+    $('productsTable').hidden=filtered.length===0;
+    $('noResults').hidden=filtered.length!==0||!productDocs.some(p=>p.active!==false);
+    $('productsBody').innerHTML=filtered.map(p=>{
+      const [cls,label]=stockState(p);
+      const image=p.imageUrl?`<img src="${safe(p.imageUrl)}" alt="" onerror="this.remove()">`:'◇';
+      return `<tr>
+        <td><div class="product"><div class="thumb">${image}</div><div><strong>${safe(p.name)}</strong><small>${safe(p.description||'')}</small></div></div></td>
+        <td>${safe(p.category||'—')}</td><td>${safe(p.barcode||p.sku||'—')}</td>
+        <td><strong>${money(p.sellingPrice)}</strong></td>
+        <td><span class="stock ${cls}">${Number(p.stockQty)||0} · ${label}</span></td>
+        <td><div class="actions"><button class="mini" data-edit="${safe(p.id)}">Edit</button><button class="mini delete" data-delete="${safe(p.id)}">Archive</button></div></td>
+      </tr>`;
+    }).join('');
+    const categories=[...new Set(productDocs.filter(p=>p.active!==false).map(p=>p.category).filter(Boolean))].sort();
+    const selected=$('categoryFilter').value;
+    $('categoryFilter').innerHTML='<option value="">All categories</option>'+categories.map(c=>`<option value="${safe(c)}">${safe(c)}</option>`).join('');
+    $('categoryFilter').value=categories.includes(selected)?selected:'';
+  }
+  async function loadProducts(){
+    $('loadingState').hidden=false;
+    try{
+      // First-version schema: top-level products collection, each document has shopId.
+      const snap=await db.collection('products').where('shopId','==',currentShopId).get();
+      productDocs=snap.docs.map(d=>({id:d.id,...d.data()}));
+      productDocs.sort((a,b)=>String(a.name||'').localeCompare(String(b.name||'')));
+      render();
+    }catch(err){
+      console.error(err);$('loadingState').hidden=false;
+      $('loadingState').textContent='Could not load products. Check your Firestore rules and the products collection setup.';
+      toast('Unable to load products.');
+    }
+  }
+  async function saveProduct(event){
+    event.preventDefault();
+    if(!currentUser||!currentShopId)return;
+    const name=$('pName').value.trim(), price=Number($('pPrice').value);
+    if(!name||!Number.isFinite(price)||price<0){toast('Enter a product name and valid selling price.');return;}
+    const payload={
+      shopId:currentShopId, name, category:$('pCategory').value.trim(),
+      barcode:$('pBarcode').value.trim(), costPrice:$('pCost').value===''?null:Number($('pCost').value),
+      sellingPrice:price, stockQty:Math.max(0,Number($('pStock').value)||0),
+      lowStockThreshold:Math.max(0,Number($('pLowStock').value)||0),
+      imageUrl:$('pImage').value.trim(), description:$('pDescription').value.trim(),
+      active:true, updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+    };
+    $('saveProductBtn').disabled=true;$('saveProductBtn').textContent='Saving…';
+    try{
+      if(editingId){
+        // Do not overwrite the original creation timestamp.
+        await db.collection('products').doc(editingId).update(payload);
+        toast('Product updated.');
+      }else{
+        payload.createdAt=firebase.firestore.FieldValue.serverTimestamp();
+        payload.createdBy=currentUser.uid;
+        await db.collection('products').add(payload);
+        toast('Product added.');
       }
-
-      // EDD Calculation
-      var origin = currentProduct.shipsFrom || 'South Africa (Local)';
-      var maxDays = 4;
-      if (origin.includes('China')) maxDays = 21;
-      else if (origin.includes('USA')) maxDays = 14;
-      else if (origin.includes('Europe')) maxDays = 14;
-
-      var today = new Date();
-      var minDate = new Date(today); minDate.setDate(today.getDate() + maxDays - 2);
-      var maxDate = new Date(today); maxDate.setDate(today.getDate() + maxDays + 2);
-      var options = { month: 'short', day: 'numeric' };
-      var eddString = minDate.toLocaleDateString('en-ZA', options) + ' - ' + maxDate.toLocaleDateString('en-ZA', options);
-
-      var eddHTML = `<div class="edd-badge"><i data-lucide="truck" style="width:18px;"></i> Order today, get it by <strong>${eddString}</strong></div>`;
-      document.querySelector('.meta-info').insertAdjacentHTML('afterend', eddHTML);
-
-      var images = [];
-      if (currentProduct.imageCover) images.push(currentProduct.imageCover);
-      if (currentProduct.imageFront) images.push(currentProduct.imageFront);
-      if (currentProduct.imageBack) images.push(currentProduct.imageBack);
-      if (images.length === 0 && currentProduct.imageUrl) images.push(currentProduct.imageUrl);
-      if (images.length === 0) images.push('https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?q=80&w=1000&auto=format&fit=crop');
-
-      document.getElementById('main-image').style.backgroundImage = `url('${images[0]}')`;
-      var thumbsContainer = document.getElementById('thumbnails-container'); thumbsContainer.innerHTML = '';
-      images.forEach(function(imgUrl, index) {
-        var thumb = document.createElement('div'); thumb.className = 'thumb' + (index === 0 ? ' active' : ''); thumb.style.backgroundImage = `url('${imgUrl}')`;
-        thumb.addEventListener('click', function() { document.getElementById('main-image').style.backgroundImage = `url('${imgUrl}')`; document.querySelectorAll('.thumb').forEach(t => t.classList.remove('active')); thumb.classList.add('active'); });
-        thumbsContainer.appendChild(thumb);
+      closeModal();await loadProducts();
+    }catch(err){console.error(err);toast('Could not save product. Check Firestore permissions.');}
+    finally{$('saveProductBtn').disabled=false;$('saveProductBtn').textContent='Save product';}
+  }
+  async function archiveProduct(id){
+    const product=productDocs.find(p=>p.id===id);if(!product)return;
+    if(!confirm(`Archive "${product.name}"? It will be hidden from the active product list.`))return;
+    try{
+      await db.collection('products').doc(id).update({active:false,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+      toast('Product archived.');await loadProducts();
+    }catch(err){console.error(err);toast('Could not archive product.');}
+  }
+  async function start(){
+    const missing=String(firebaseConfig.apiKey).startsWith('PASTE_')||String(firebaseConfig.messagingSenderId).startsWith('PASTE_');
+    if(missing){$('loadingState').textContent='Setup required: paste the existing Firebase configuration from shops.html or dashboard.html into this page.';return;}
+    try{
+      if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
+      auth=firebase.auth();db=firebase.firestore();
+      auth.onAuthStateChanged(async user=>{
+        if(!user){location.href='login.html?redirect=products.html';return;}
+        currentUser=user;$('userEmail').textContent=user.email||'SaleNode account';
+        const params=new URLSearchParams(location.search);
+        currentShopId=params.get('shopId')||sessionStorage.getItem('salenode_selected_shop_id');
+        if(!currentShopId){location.href='shops.html';return;}
+        try{
+          const shopSnap=await db.collection('shops').doc(currentShopId).get();
+          if(!shopSnap.exists){toast('Selected shop could not be found.');location.href='shops.html';return;}
+          currentShop=shopSnap.data();
+          if(currentShop.ownerId!==user.uid){toast('You do not have access to this shop.');location.href='shops.html';return;}
+          if(currentShop.status&&currentShop.status!=='active'){toast('This shop is not active.');location.href='shops.html';return;}
+          $('shopName').textContent=currentShop.name||'Selected shop';
+          sessionStorage.setItem('salenode_selected_shop_id',currentShopId);
+          await loadProducts();
+        }catch(err){console.error(err);$('loadingState').textContent='Could not verify this shop. Check your Firestore access rules.';}
       });
-
-      if (currentProduct.badge) { var badgeEl = document.getElementById('p-badge'); badgeEl.textContent = currentProduct.badge; badgeEl.style.display = 'inline-block'; }
-      if (currentProduct.oldPrice) { var oldPriceEl = document.getElementById('p-old-price'); oldPriceEl.textContent = money(currentProduct.oldPrice); oldPriceEl.style.display = 'block'; }
-      if (currentProduct.externalLink) { var extLinkEl = document.getElementById('p-external-link'); extLinkEl.href = currentProduct.externalLink; extLinkEl.style.display = 'inline-flex'; }
-
-      loadReviews(currentProduct.id);
-      var loader = document.getElementById('page-loader'); loader.style.opacity = '0';
-      setTimeout(function() { loader.style.display = 'none'; document.getElementById('product-container').style.display = 'block'; refreshIcons(); }, 400);
-    });
+    }catch(err){console.error(err);$('loadingState').textContent='Firebase could not start. Check the Firebase configuration.';}
   }
-
-  function loadReviews(productId) {
-    db.collection('reviews').where('productId', '==', productId).orderBy('createdAt', 'desc').get().then(function(snapshot) {
-      productReviews = []; var totalStars = 0; var list = document.getElementById('reviews-list'); list.innerHTML = ''; var hasReviewed = false;
-      if (snapshot.empty) { list.innerHTML = '<p style="color:var(--text-muted); text-align:center; padding:20px;">No reviews yet. Be the first to review this product!</p>'; document.getElementById('p-reviews').textContent = `0.0 (0 reviews)`; renderReviewForm(false); return; }
-      snapshot.forEach(function(doc) {
-        var rev = doc.data(); productReviews.push(rev); totalStars += rev.rating;
-        if (currentUser && rev.userId === currentUser.uid) { hasReviewed = true; }
-        var dateStr = rev.createdAt ? rev.createdAt.toDate().toLocaleDateString('en-ZA', { year: 'numeric', month: 'short', day: 'numeric' }) : 'Just now';
-        var starsHTML = ''; for(var i=1; i<=5; i++) { starsHTML += `<i data-lucide="star" style="fill: ${i <= rev.rating ? '#FBBF24' : 'none'}; color: ${i <= rev.rating ? '#FBBF24' : '#E5E7EB'};"></i>`; }
-        list.innerHTML += `<div class="review-card"><div class="review-meta"><div class="reviewer-avatar">${rev.userName.charAt(0).toUpperCase()}</div><div><div class="reviewer-name">${rev.userName}</div><div class="review-date">${dateStr}</div></div></div><div class="review-stars">${starsHTML}</div><div class="review-text">${rev.comment}</div></div>`;
-      });
-      var avg = (totalStars / snapshot.size).toFixed(1); document.getElementById('p-reviews').textContent = `${avg} (${snapshot.size} review${snapshot.size > 1 ? 's' : ''})`;
-      renderReviewForm(hasReviewed); refreshIcons();
-    });
-  }
-
-  function renderReviewForm(hasReviewed) {
-    var wrapper = document.getElementById('review-form-wrapper');
-    if (!currentUser) { wrapper.innerHTML = `<div class="login-prompt"><p>You must be logged in to leave a review.</p><a href="login.html?redirect=product.html?id=${new URLSearchParams(window.location.search).get('id')}">Sign In Here</a></div>`; return; }
-    if (hasReviewed) { wrapper.innerHTML = `<div class="login-prompt"><p>✅ You have already reviewed this product. Thank you!</p></div>`; return; }
-    wrapper.innerHTML = `<h3>Write a Review</h3><form class="review-form" id="submit-review-form"><div class="star-rating-input" id="star-rating-box"><input type="radio" name="rating" id="star5" value="5" required /><label for="star5"><i data-lucide="star"></i></label><input type="radio" name="rating" id="star4" value="4" /><label for="star4"><i data-lucide="star"></i></label><input type="radio" name="rating" id="star3" value="3" /><label for="star3"><i data-lucide="star"></i></label><input type="radio" name="rating" id="star2" value="2" /><label for="star2"><i data-lucide="star"></i></label><input type="radio" name="rating" id="star1" value="1" /><label for="star1"><i data-lucide="star"></i></label></div><textarea class="form-textarea" id="review-text" placeholder="What did you think of this product?" required></textarea><button type="submit" class="btn-submit-review" id="review-submit-btn">Submit Review</button></form>`;
-    refreshIcons();
-    document.getElementById('submit-review-form').addEventListener('submit', function(e) {
-      e.preventDefault(); var rating = document.querySelector('input[name="rating"]:checked'); if (!rating) return showToast('Please select a star rating', 'alert-circle');
-      var btn = document.getElementById('review-submit-btn'); btn.textContent = 'Submitting...'; btn.disabled = true;
-      db.collection('reviews').add({ productId: currentProduct.id, userId: currentUser.uid, userName: currentUser.displayName || currentUser.email.split('@')[0], rating: parseInt(rating.value), comment: document.getElementById('review-text').value, createdAt: firebase.firestore.FieldValue.serverTimestamp() }).then(function() { showToast('Review submitted successfully!', 'check-circle'); btn.textContent = 'Submit Review'; btn.disabled = false; loadReviews(currentProduct.id); }).catch(function(err) { showToast(err.message, 'alert-circle'); btn.textContent = 'Submit Review'; btn.disabled = false; });
-    });
-  }
-
-  var qtyInput = document.getElementById('qty-input');
-  document.getElementById('qty-minus').addEventListener('click', function() { var val = parseInt(qtyInput.value); if (val > 1) qtyInput.value = val - 1; });
-  document.getElementById('qty-plus').addEventListener('click', function() { var val = parseInt(qtyInput.value); if (val < 10) qtyInput.value = val + 1; });
-
-  window.addToCart = function(action) {
-    if(!currentProduct) return; 
-    
-    // 🔥 CHECK IF SIZES ARE REQUIRED
-    if (currentProduct.sizes && currentProduct.sizes.length > 0 && !selectedSize) {
-      return showToast('Please select a size first.', 'alert-circle');
-    }
-
-    var qty = parseInt(qtyInput.value); 
-    var cart = JSON.parse(localStorage.getItem('forestbase_cart') || '[]');
-    var existingItem = cart.find(item => item.id === currentProduct.id && item.size === selectedSize);
-    
-    if (existingItem) { 
-      existingItem.quantity += qty; 
-    } else { 
-      cart.push({ 
-        id: currentProduct.id, 
-        sellerId: currentProduct.sellerId, 
-        name: currentProduct.name, 
-        price: currentProduct.price, 
-        imageUrl: currentProduct.imageCover || currentProduct.imageUrl, 
-        size: selectedSize || null, // Save chosen size
-        quantity: qty 
-      }); 
-    }
-    
-    localStorage.setItem('forestbase_cart', JSON.stringify(cart)); 
-    updateCartBadge();
-    
-    if (action === 'buy') { window.location.href = 'cart.html'; } 
-    else { showToast('Added to cart!', 'shopping-cart'); }
-  };
-
-  document.addEventListener('DOMContentLoaded', function() { updateCartBadge(); loadProduct(); });
-})();
+  $('addProductBtn').addEventListener('click',()=>openModal());
+  $('emptyAddBtn').addEventListener('click',()=>openModal());
+  $('closeModal').addEventListener('click',closeModal);
+  $('cancelModal').addEventListener('click',closeModal);
+  $('productModal').addEventListener('click',e=>{if(e.target===$('productModal'))closeModal();});
+  $('productForm').addEventListener('submit',saveProduct);
+  $('searchInput').addEventListener('input',render);
+  $('categoryFilter').addEventListener('change',render);
+  $('statusFilter').addEventListener('change',render);
+  $('productsBody').addEventListener('click',e=>{
+    const edit=e.target.closest('[data-edit]'), del=e.target.closest('[data-delete]');
+    if(edit){const p=productDocs.find(x=>x.id===edit.dataset.edit);if(p)openModal(p);}
+    if(del)archiveProduct(del.dataset.delete);
+  });
+  $('signOutBtn').addEventListener('click',async()=>{if(auth){await auth.signOut();location.href='login.html';}});
+  start();
 </script>
 </body>
 </html>
