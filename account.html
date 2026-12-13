@@ -1,273 +1,154 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta name="theme-color" content="#030407" />
-<title>My Account · FORESTBASE</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-<script src="https://unpkg.com/lucide@0.453.0/dist/umd/lucide.min.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<style>
-  :root { --ink-black: #030407; --silver-glass: #AAB0C4; --bright-lime: #A3FF12; --surface: #FFFFFF; --surface-2: #F1F3F7; --border: #E2E5EB; --text: #111827; --text-muted: #6B7280; --danger: #DC2626; --font-display: 'Space Grotesk', sans-serif; --font-body: 'Inter', system-ui, sans-serif; --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { background: #FAFBFC; color: var(--text); font-family: var(--font-body); -webkit-font-smoothing: antialiased; min-height: 100vh; display: flex; flex-direction: column; }
-  a { text-decoration: none; color: inherit; }
-  .container { max-width: 1200px; margin: 0 auto; padding: 40px 20px; width: 100%; flex: 1; }
-  .nav { background: var(--ink-black); padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); }
-  .nav-brand { display: inline-flex; align-items: center; gap: 10px; font-family: var(--font-display); font-weight: 700; font-size: 20px; color: #fff; letter-spacing:-0.03em; }
-  .nav-brand svg { width: 28px; height: 34px; }
-  .nav-back { color: var(--silver-glass); font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 6px; transition: color 0.2s; }
-  .nav-back:hover { color: var(--bright-lime); }
-  .dashboard { display: grid; grid-template-columns: 280px 1fr; gap: 32px; align-items: start; }
-  @media (max-width: 800px) { .dashboard { grid-template-columns: 1fr; } }
-  .sidebar { background: #fff; border: 1px solid var(--border); border-radius: 16px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.03); }
-  .profile-card { padding: 32px 24px; text-align: center; border-bottom: 1px solid var(--border); background: linear-gradient(180deg, #fff 0%, #f9fafb 100%); }
-  .avatar { width: 80px; height: 80px; border-radius: 50%; background: var(--ink-black); color: var(--bright-lime); font-family: var(--font-display); font-size: 32px; font-weight: 700; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; box-shadow: 0 8px 16px rgba(0,0,0,0.15); }
-  .user-name { font-family: var(--font-display); font-size: 20px; font-weight: 700; color: var(--ink-black); margin-bottom: 4px; }
-  .user-email { font-size: 13px; color: var(--text-muted); }
-  .admin-badge { display: inline-block; background: rgba(220,38,38,0.1); color: var(--danger); font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 20px; margin-top: 8px; text-transform: uppercase; }
-  .nav-menu { padding: 12px; display: flex; flex-direction: column; gap: 4px; }
-  .nav-item { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 10px; font-size: 14px; font-weight: 600; color: var(--text-muted); transition: all 0.2s; cursor: pointer; }
-  .nav-item:hover { background: var(--surface-2); color: var(--ink-black); }
-  .nav-item.active { background: var(--ink-black); color: var(--bright-lime); }
-  .nav-item svg { width: 18px; height: 18px; }
-  .content-area { display: flex; flex-direction: column; gap: 24px; }
-  .page-title { font-family: var(--font-display); font-size: 28px; font-weight: 700; color: var(--ink-black); margin-bottom: 8px; }
-  .page-sub { font-size: 15px; color: var(--text-muted); margin-bottom: 24px; }
-  .tab-content { display: none; animation: fadeIn 0.3s ease-out; }
-  .tab-content.active { display: block; }
-  @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
-  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 32px; }
-  .stat-card { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 24px; box-shadow: 0 4px 12px rgba(0,0,0,0.02); }
-  .stat-title { font-size: 13px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; margin-bottom: 8px; }
-  .stat-value { font-family: var(--mono); font-size: 32px; font-weight: 700; color: var(--ink-black); }
-  .stat-trend { font-size: 13px; color: #059669; font-weight: 600; margin-top: 8px; display: flex; align-items: center; gap: 4px; }
-  .order-card { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 24px; margin-bottom: 16px; }
-  .order-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 16px; margin-bottom: 16px; flex-wrap: wrap; gap: 12px; }
-  .order-id { font-family: var(--mono); font-size: 14px; font-weight: 700; color: var(--ink-black); }
-  .order-date { font-size: 13px; color: var(--text-muted); margin-top: 4px; }
-  .order-status { padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; text-transform: uppercase; }
-  .status-pending { background: #FEF3C7; color: #D97706; }
-  .status-paid { background: rgba(163,255,18,0.15); color: #5c9e00; }
-  .status-shipped { background: #DBEAFE; color: #2563EB; }
-  .status-cancelled { background: #FEF2F2; color: #DC2626; }
-  .order-items-list { display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px; }
-  .order-item { display: flex; align-items: center; gap: 16px; }
-  .order-img { width: 64px; height: 64px; border-radius: 8px; background: var(--surface-2) center/cover; flex-shrink: 0; }
-  .order-details h4 { font-size: 15px; font-weight: 600; color: var(--ink-black); margin-bottom: 4px; }
-  .order-details p { font-size: 13px; color: var(--text-muted); }
-  .order-total { margin-left: auto; font-family: var(--mono); font-size: 16px; font-weight: 700; color: var(--ink-black); }
-  .delivery-box { background: var(--surface-2); border: 1px dashed var(--border); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
-  .delivery-row { display: flex; justify-content: space-between; align-items: center; }
-  .delivery-info h5 { font-size: 13px; font-weight: 700; color: var(--ink-black); margin-bottom: 4px; }
-  .delivery-info p { font-size: 13px; color: var(--text-muted); line-height: 1.4; max-width: 300px; }
-  .btn-map { background: var(--ink-black); color: #fff; padding: 8px 16px; border-radius: 6px; font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
-  .btn-map:hover { background: var(--ink-2); }
-  .settings-form { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 32px; max-width: 600px; }
-  .form-group { margin-bottom: 20px; }
-  .form-group label { display: block; font-size: 13px; font-weight: 600; color: var(--ink-black); margin-bottom: 8px; }
-  .form-group input { width: 100%; padding: 12px 16px; border: 1px solid var(--border); border-radius: 8px; font-family: var(--font-body); font-size: 14px; background: var(--surface-2); transition: 0.2s; }
-  .form-group input:focus { outline: none; border-color: var(--bright-lime); background: #fff; }
-  .form-group input:disabled { opacity: 0.6; cursor: not-allowed; background: var(--border); }
-  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 24px; border-radius: 8px; font-weight: 700; font-size: 14px; transition: 0.2s; cursor: pointer; border: none; font-family: var(--font-body); }
-  .btn-primary { background: var(--ink-black); color: #fff; }
-  .btn-primary:hover { background: #1f222c; transform: translateY(-1px); }
-  .btn-outline { background: #fff; color: var(--ink-black); border: 1px solid var(--border); }
-  .btn-outline:hover { background: var(--surface-2); }
-  #loader { position: fixed; inset: 0; background: var(--ink-black); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 9999; transition: opacity 0.4s; }
-  .spinner { width: 40px; height: 40px; border: 3px solid rgba(163,255,18,0.2); border-top-color: var(--bright-lime); border-radius: 50%; animation: spin 1s linear infinite; }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  .empty-state { text-align: center; padding: 60px 20px; background: #fff; border: 1px dashed var(--border); border-radius: 16px; }
-  .empty-state svg { width: 48px; height: 48px; color: var(--silver-glass); margin: 0 auto 16px; }
-  .empty-state h3 { font-family: var(--font-display); font-size: 20px; margin-bottom: 8px; }
-  .empty-state p { color: var(--text-muted); margin-bottom: 24px; font-size: 14px; }
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#141414" />
+  <title>My Account · SaleNode</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@0.453.0/dist/umd/lucide.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <style>
+    :root{--orange:#FF6B00;--ink:#141414;--white:#fff;--canvas:#F4F5F8;--muted:#687080;--border:#E5E7EB;--danger:#DC2626;--font:'Inter',system-ui,sans-serif;--display:'Space Grotesk',sans-serif}
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{min-height:100vh;background:var(--canvas);color:var(--ink);font-family:var(--font);-webkit-font-smoothing:antialiased}
+    a{color:inherit;text-decoration:none}
+    button,input{font:inherit}
+    .topbar{height:76px;background:var(--white);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 max(24px,calc((100vw - 1160px)/2))}
+    .brand{display:inline-flex;align-items:center;gap:11px;font:800 25px/1 var(--display);letter-spacing:-1.2px}
+    .brand svg{width:30px;height:35px;flex:none}.brand-sale{color:var(--ink)}.brand-node{color:var(--orange)}
+    .back-link{display:inline-flex;align-items:center;gap:8px;color:#4B5563;font-size:13px;font-weight:700;transition:.2s}.back-link:hover{color:var(--orange)}
+    .page{max-width:1160px;margin:0 auto;padding:48px 24px 64px}
+    .heading{margin-bottom:28px}.eyebrow{display:flex;align-items:center;gap:8px;color:var(--orange);font-size:11px;font-weight:800;letter-spacing:1.3px;text-transform:uppercase;margin-bottom:10px}.eyebrow:before{content:'';width:20px;height:2px;background:var(--orange)}
+    h1{font:700 clamp(28px,4vw,38px)/1.12 var(--display);letter-spacing:-1.3px;margin-bottom:9px}.heading p{color:var(--muted);font-size:14px;line-height:1.6}
+    .layout{display:grid;grid-template-columns:300px minmax(0,1fr);gap:24px;align-items:start}
+    .panel{background:var(--white);border:1px solid var(--border);border-radius:18px;box-shadow:0 8px 26px rgba(20,20,20,.035)}
+    .profile{padding:28px 22px 22px;text-align:center}.avatar{width:76px;height:76px;border-radius:22px;margin:0 auto 15px;background:var(--ink);color:var(--orange);display:grid;place-items:center;font:700 30px var(--display);box-shadow:0 8px 18px rgba(20,20,20,.12)}
+    .name{font:700 18px var(--display);margin-bottom:5px;overflow-wrap:anywhere}.email{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+    .account-label{display:inline-flex;align-items:center;gap:6px;margin-top:15px;padding:7px 10px;border-radius:30px;background:#FFF2E9;color:#B94B00;font-size:10px;font-weight:800;letter-spacing:.5px;text-transform:uppercase}
+    .side-nav{padding:12px;border-top:1px solid var(--border);display:grid;gap:5px}.nav-item{width:100%;display:flex;align-items:center;gap:12px;padding:13px 14px;border:0;border-radius:10px;background:transparent;color:#5F6673;text-align:left;font-size:13px;font-weight:700;cursor:pointer;transition:.2s}.nav-item svg{width:17px;height:17px}.nav-item:hover{background:#F6F7F9;color:var(--ink)}.nav-item.active{background:#FFF0E6;color:#C95100}.nav-item.signout{color:var(--danger);margin-top:5px}.nav-item.signout:hover{background:#FEF2F2}
+    .main-panel{padding:30px}.section-head{display:flex;align-items:flex-start;gap:14px;margin-bottom:25px}.section-icon{width:42px;height:42px;flex:none;border-radius:12px;background:#FFF0E6;color:var(--orange);display:grid;place-items:center}.section-icon svg{width:20px;height:20px}.section-head h2{font:700 20px var(--display);margin:1px 0 5px}.section-head p{font-size:12px;line-height:1.55;color:var(--muted)}
+    .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.field{min-width:0}.field.full{grid-column:1/-1}.field label{display:block;font-size:11px;font-weight:800;color:#424956;margin-bottom:8px}.field input{width:100%;height:47px;padding:0 14px;border:1px solid #DDE1E7;border-radius:10px;background:#fff;color:var(--ink);font-size:13px;outline:none;transition:.2s}.field input:focus{border-color:var(--orange);box-shadow:0 0 0 3px rgba(255,107,0,.10)}.field input:disabled{background:#F5F6F8;color:#7B8290;cursor:not-allowed}.hint{margin-top:7px;font-size:11px;color:#858B96;line-height:1.5}
+    .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}.btn{min-height:44px;border-radius:10px;padding:0 17px;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid transparent;font-size:12px;font-weight:800;cursor:pointer;transition:transform .18s,background .18s,box-shadow .18s}.btn:disabled{opacity:.6;cursor:not-allowed;transform:none}.btn-primary{background:var(--orange);color:#fff;box-shadow:0 5px 12px rgba(255,107,0,.16)}.btn-primary:hover:not(:disabled){background:#E85F00;transform:translateY(-1px)}.btn-secondary{background:#fff;border-color:var(--border);color:var(--ink)}.btn-secondary:hover:not(:disabled){background:#F7F7F8}.btn svg{width:15px;height:15px}
+    .security-note{margin-top:28px;padding:15px 16px;border:1px solid #F1D8C7;background:#FFFAF6;border-radius:12px;display:flex;gap:11px;align-items:flex-start}.security-note svg{width:18px;height:18px;color:var(--orange);flex:none;margin-top:1px}.security-note strong{display:block;font-size:11px;margin-bottom:4px}.security-note p{font-size:11px;line-height:1.55;color:#747B86}
+    #loader{position:fixed;inset:0;background:#fff;z-index:1000;display:grid;place-items:center;transition:opacity .25s}.loader-mark{display:flex;align-items:center;gap:12px;font:800 23px var(--display);letter-spacing:-1px}.loader-mark svg{width:27px;height:31px}.loader-mark span span{color:var(--orange)}
+    .spinner{width:17px;height:17px;border:2px solid #FFE0CC;border-top-color:var(--orange);border-radius:50%;animation:spin .7s linear infinite;margin-left:4px}@keyframes spin{to{transform:rotate(360deg)}}
+    #toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,15px);background:#171717;color:#fff;padding:13px 17px;border-radius:10px;font-size:12px;font-weight:600;box-shadow:0 12px 30px rgba(0,0,0,.2);opacity:0;pointer-events:none;transition:.25s;z-index:1200;max-width:calc(100% - 32px);text-align:center}#toast.show{opacity:1;transform:translate(-50%,0)}#toast.error{background:#991B1B}
+    @media(max-width:760px){.topbar{height:68px;padding:0 18px}.brand{font-size:22px}.page{padding:32px 16px 45px}.layout{grid-template-columns:1fr;gap:16px}.profile{padding:20px 18px 17px}.avatar{width:62px;height:62px;border-radius:18px;font-size:25px;margin-bottom:11px}.side-nav{grid-template-columns:1fr 1fr;padding:9px}.nav-item{padding:11px 10px;font-size:11px;gap:8px}.nav-item.signout{margin-top:0}.main-panel{padding:22px 18px}.section-head{margin-bottom:21px}}
+    @media(max-width:460px){.back-link{font-size:0;gap:0}.back-link svg{width:19px;height:19px}.form-grid{grid-template-columns:1fr;gap:15px}.field.full{grid-column:auto}.actions{display:grid;grid-template-columns:1fr}.btn{width:100%}.heading p{font-size:13px}}
+  </style>
 </head>
 <body>
+  <div id="loader" aria-label="Loading account"><div class="loader-mark"><svg viewBox="0 0 100 113" fill="none" aria-hidden="true"><path d="M55 0H100V30H68L30 68H0V31H24L55 0Z" fill="#FF6B00"/><path d="M70 45H100V82H75L44 113H0V84H31L70 45Z" fill="#FF6B00"/></svg><span>Sale<span>Node</span></span><i class="spinner"></i></div></div>
+  <header class="topbar">
+    <a class="brand" href="index.html" aria-label="SaleNode home"><svg viewBox="0 0 100 113" fill="none" aria-hidden="true"><path d="M55 0H100V30H68L30 68H0V31H24L55 0Z" fill="#FF6B00"/><path d="M70 45H100V82H75L44 113H0V84H31L70 45Z" fill="#FF6B00"/></svg><span><span class="brand-sale">Sale</span><span class="brand-node">Node</span></span></a>
+    <a class="back-link" href="index.html"><i data-lucide="arrow-left"></i> Back to SaleNode</a>
+  </header>
 
-<div id="loader"><div class="spinner"></div></div>
-
-<nav class="nav">
-  <a href="index.html" class="nav-brand"><svg viewBox="0 0 60 74"><path d="M30 4 L54 46 H6 Z" fill="#FFFFFF" /><path d="M30 22 L44 46 H16 Z" fill="#A3FF12" /><path d="M10 52 H50 V64 H10 Z" fill="#AAB0C4" /><path d="M20 56 H40 V60 H20 Z" fill="#030407" /></svg>FORESTBASE</a>
-  <a href="index.html" class="nav-back"><i data-lucide="arrow-left" size="16"></i> Back to Shop</a>
-</nav>
-
-<div class="container">
-  <div class="dashboard">
-    <aside class="sidebar">
-      <div class="profile-card">
-        <div class="avatar" id="user-avatar">?</div>
-        <div class="user-name" id="user-name">Loading...</div>
-        <div class="user-email" id="user-email">...</div>
-        <div class="admin-badge" id="admin-badge" style="display:none;">Administrator</div>
-      </div>
-      <div class="nav-menu" id="user-menu">
-        <div class="nav-item active" data-target="tab-orders"><i data-lucide="package"></i> My Orders</div>
-        <div class="nav-item" data-target="tab-settings"><i data-lucide="settings"></i> Account Settings</div>
-        <div class="nav-item" id="signout-btn" style="color: #DC2626; margin-top: 12px;"><i data-lucide="log-out"></i> Sign Out</div>
-      </div>
-      <div class="nav-menu" id="admin-menu" style="display:none;">
-        <div class="nav-item active" data-target="tab-admin-stats"><i data-lucide="bar-chart-2"></i> Financial Overview</div>
-        <div class="nav-item" data-target="tab-admin-orders"><i data-lucide="list"></i> Platform Orders</div>
-        <div class="nav-item" data-target="tab-settings"><i data-lucide="settings"></i> Account Settings</div>
-        <div class="nav-item" id="signout-btn-admin" style="color: #DC2626; margin-top: 12px;"><i data-lucide="log-out"></i> Sign Out</div>
-      </div>
-    </aside>
-
-    <main class="content-area">
-      <div id="tab-orders" class="tab-content active">
-        <h1 class="page-title">Order History</h1>
-        <p class="page-sub">Track your recent purchases and view delivery details.</p>
-        <div id="orders-container"></div>
-      </div>
-
-      <div id="tab-admin-stats" class="tab-content">
-        <h1 class="page-title">Platform Financials</h1>
-        <p class="page-sub">Live overview of all transactions on FORESTBASE.</p>
-        <div class="stats-grid">
-          <div class="stat-card"><div class="stat-title">Total Revenue</div><div class="stat-value" id="stat-revenue">R 0.00</div><div class="stat-trend"><i data-lucide="trending-up"></i> Paid & Shipped</div></div>
-          <div class="stat-card"><div class="stat-title">Total Orders</div><div class="stat-value" id="stat-orders">0</div><div class="stat-trend" style="color: var(--text-muted);">All time</div></div>
-          <div class="stat-card"><div class="stat-title">Pending Orders</div><div class="stat-value" id="stat-pending" style="color: #D97706;">0</div><div class="stat-trend" style="color: #D97706;">Awaiting payment/ship</div></div>
+  <main class="page">
+    <div class="heading"><div class="eyebrow">Your account</div><h1>Account settings</h1><p>Manage your personal details and keep your account secure.</p></div>
+    <div class="layout">
+      <aside class="panel">
+        <div class="profile">
+          <div class="avatar" id="user-avatar">?</div>
+          <div class="name" id="user-name">Loading profile…</div>
+          <div class="email" id="user-email">Checking your account</div>
+          <div class="account-label"><i data-lucide="user-round-check" style="width:13px;height:13px"></i> Personal account</div>
         </div>
-      </div>
+        <nav class="side-nav" aria-label="Account navigation">
+          <button class="nav-item active" type="button" data-target="profile-panel"><i data-lucide="user-round"></i> Profile details</button>
+          <button class="nav-item" type="button" data-target="security-panel"><i data-lucide="shield-check"></i> Security</button>
+          <button class="nav-item signout" type="button" id="signout-btn"><i data-lucide="log-out"></i> Sign out</button>
+        </nav>
+      </aside>
 
-      <div id="tab-admin-orders" class="tab-content">
-        <h1 class="page-title">All Platform Orders</h1>
-        <p class="page-sub">Master list of every order placed on the platform.</p>
-        <div id="admin-orders-container"></div>
-      </div>
-
-      <div id="tab-settings" class="tab-content">
-        <h1 class="page-title">Account Settings</h1>
-        <p class="page-sub">Manage your personal information and security.</p>
-        <div class="settings-form">
-          <div class="form-group"><label>Full Name</label><input type="text" id="settings-name" /></div>
-          <div class="form-group"><label>Email Address</label><input type="email" id="settings-email" disabled /><p style="font-size:12px; color:var(--text-muted); margin-top:6px;">Email cannot be changed directly.</p></div>
-          <div style="display: flex; gap: 12px; margin-top: 32px; flex-wrap: wrap;">
-            <button class="btn btn-primary" id="save-settings-btn">Save Changes</button>
-            <button class="btn btn-outline" id="reset-pw-btn">Reset Password</button>
+      <section class="panel main-panel">
+        <div id="profile-panel" class="tab-panel">
+          <div class="section-head"><div class="section-icon"><i data-lucide="user-round"></i></div><div><h2>Personal information</h2><p>Update the name associated with your SaleNode account.</p></div></div>
+          <div class="form-grid">
+            <div class="field full"><label for="settings-name">Full name</label><input id="settings-name" type="text" autocomplete="name" maxlength="100" placeholder="Enter your full name" /></div>
+            <div class="field full"><label for="settings-email">Email address</label><input id="settings-email" type="email" disabled /><p class="hint">Your email address is used to sign in and cannot be changed here.</p></div>
           </div>
+          <div class="actions"><button class="btn btn-primary" id="save-settings-btn" type="button"><i data-lucide="save"></i> Save changes</button></div>
         </div>
-      </div>
-    </main>
-  </div>
-</div>
 
-<script>
-(function(){
-  var firebaseConfig = { apiKey: "AIzaSyAxki2vcYmVeZav7N1WybofdvN3n6Aa0rk", authDomain: "starlane-stream.firebaseapp.com", projectId: "starlane-stream", storageBucket: "starlane-stream.firebasestorage.app", messagingSenderId: "115625325145", appId: "1:115625325145:web:b14025df503bbe2b7d7748" };
-  if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
-  var auth = firebase.auth(); var db = firebase.firestore();
+        <div id="security-panel" class="tab-panel" hidden>
+          <div class="section-head"><div class="section-icon"><i data-lucide="shield-check"></i></div><div><h2>Account security</h2><p>Keep control of your account and password.</p></div></div>
+          <div class="security-note"><i data-lucide="mail-check"></i><div><strong>Password reset by email</strong><p>We'll send a secure password-reset link to the email address registered to this account. Use the link to choose a new password.</p></div></div>
+          <div class="actions"><button class="btn btn-primary" id="reset-pw-btn" type="button"><i data-lucide="key-round"></i> Send password reset link</button></div>
+        </div>
+      </section>
+    </div>
+  </main>
+  <div id="toast" role="status" aria-live="polite"></div>
 
-  var ADMIN_EMAILS = ['nylnathan340@gmail.com', 'customerservicesnovalink@gmail.com'];
-  var currentUser = null;
-  function money(v){ return 'R ' + parseFloat(v || 0).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
-  function refreshIcons(){if(window.lucide)lucide.createIcons();}
+  <script>
+  (function(){
+    'use strict';
+    var firebaseConfig={apiKey:"AIzaSyAxki2vcYmVeZav7N1WybofdvN3n6Aa0rk",authDomain:"starlane-stream.firebaseapp.com",projectId:"starlane-stream",storageBucket:"starlane-stream.firebasestorage.app",messagingSenderId:"115625325145",appId:"1:115625325145:web:b14025df503bbe2b7d7748"};
+    if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
+    var auth=firebase.auth();
+    var currentUser=null;
+    var loader=document.getElementById('loader');
+    var toast=document.getElementById('toast');
+    var saveBtn=document.getElementById('save-settings-btn');
+    var resetBtn=document.getElementById('reset-pw-btn');
 
-  auth.onAuthStateChanged(function(user) {
-    if (!user) { window.location.href = 'login.html?redirect=account.html'; return; }
-    currentUser = user;
-    var isAdmin = ADMIN_EMAILS.includes(user.email);
-    var name = user.displayName || user.email.split('@')[0];
-    
-    document.getElementById('user-avatar').textContent = name.charAt(0).toUpperCase();
-    document.getElementById('user-name').textContent = name;
-    document.getElementById('user-email').textContent = user.email;
-    document.getElementById('settings-name').value = name;
-    document.getElementById('settings-email').value = user.email;
+    function hideLoader(){loader.style.opacity='0';setTimeout(function(){loader.style.display='none';},260);}
+    function showToast(message,isError){toast.textContent=message;toast.classList.toggle('error',!!isError);toast.classList.add('show');clearTimeout(showToast.timer);showToast.timer=setTimeout(function(){toast.classList.remove('show');},3600);}
+    function setBusy(button,busy,label){button.disabled=busy;button.innerHTML=busy?'<span class="spinner"></span> Please wait…':label;}
+    function refreshIcons(){if(window.lucide)window.lucide.createIcons();}
 
-    if (isAdmin) {
-      document.getElementById('admin-badge').style.display = 'inline-block';
-      document.getElementById('user-menu').style.display = 'none';
-      document.getElementById('admin-menu').style.display = 'flex';
-      document.getElementById('tab-orders').classList.remove('active');
-      document.getElementById('tab-admin-stats').classList.add('active');
-      loadAdminStats(); loadAdminOrders();
-    } else {
-      document.getElementById('admin-badge').style.display = 'none';
-      document.getElementById('user-menu').style.display = 'flex';
-      document.getElementById('admin-menu').style.display = 'none';
-      loadUserOrders(user.uid);
-    }
-    var loader = document.getElementById('loader'); loader.style.opacity = '0'; setTimeout(function() { loader.style.display = 'none'; }, 400);
-  });
-
-  function loadAdminStats() {
-    db.collection('orders').get().then(function(snapshot) {
-      var totalRevenue = 0; var pendingCount = 0;
-      snapshot.forEach(function(doc) {
-        var order = doc.data();
-        if (order.status === 'paid' || order.status === 'shipped') totalRevenue += parseFloat(order.total || 0);
-        if (order.status === 'pending') pendingCount++;
-      });
-      document.getElementById('stat-revenue').textContent = money(totalRevenue);
-      document.getElementById('stat-orders').textContent = snapshot.size;
-      document.getElementById('stat-pending').textContent = pendingCount;
+    auth.onAuthStateChanged(function(user){
+      if(!user){window.location.replace('login.html?redirect='+encodeURIComponent('account.html'));return;}
+      currentUser=user;
+      var name=user.displayName||((user.email||'').split('@')[0])||'SaleNode user';
+      document.getElementById('user-avatar').textContent=name.trim().charAt(0).toUpperCase()||'?';
+      document.getElementById('user-name').textContent=name;
+      document.getElementById('user-email').textContent=user.email||'';
+      document.getElementById('settings-name').value=user.displayName||'';
+      document.getElementById('settings-email').value=user.email||'';
+      hideLoader();
     });
-  }
 
-  function loadAdminOrders() {
-    var container = document.getElementById('admin-orders-container');
-    db.collection('orders').get().then(function(snapshot) {
-      if(snapshot.empty) { container.innerHTML = '<div class="empty-state"><h3>No orders yet</h3></div>'; return; }
-      var orders = [];
-      snapshot.forEach(function(doc) {
-        var data = doc.data(); if (data.status === 'pending') return; 
-        data.id = doc.id; data._time = data.createdAt ? data.createdAt.toMillis() : 0; orders.push(data);
-      });
-      orders.sort(function(a, b) { return b._time - a._time; }); orders = orders.slice(0, 20);
-      if (orders.length === 0) { container.innerHTML = '<div class="empty-state"><h3>No paid orders yet</h3><p>Pending abandoned carts are hidden.</p></div>'; return; }
-      container.innerHTML = '';
-      orders.forEach(function(order) {
-        var dateStr = order.createdAt ? order.createdAt.toDate().toLocaleDateString('en-ZA') : 'Just now';
-        var statusClass = order.status === 'paid' ? 'status-paid' : (order.status === 'shipped' ? 'status-shipped' : 'status-cancelled');
-        container.innerHTML += `
-          <div class="order-card">
-            <div class="order-header"><div><div class="order-id">Order #${order.id.slice(0, 8).toUpperCase()}</div><div class="order-date">${order.buyerEmail} · ${dateStr}</div></div><div class="order-status ${statusClass}">${order.status}</div></div>
-            <div class="order-items-list"><div class="order-item"><div class="order-details"><h4>Total Transaction</h4><p>${order.items.length} items purchased</p></div><div class="order-total">${money(order.total)}</div></div></div>
-          </div>`;
-      });
-      refreshIcons();
+    saveBtn.addEventListener('click',function(){
+      if(!currentUser)return;
+      var newName=document.getElementById('settings-name').value.trim();
+      if(!newName){showToast('Please enter your full name.',true);return;}
+      setBusy(saveBtn,true,'Save changes');
+      currentUser.updateProfile({displayName:newName}).then(function(){
+        document.getElementById('user-name').textContent=newName;
+        document.getElementById('user-avatar').textContent=newName.charAt(0).toUpperCase();
+        showToast('Your profile has been updated.');
+      }).catch(function(error){showToast(error.message||'Could not update your profile.',true);})
+      .then(function(){setBusy(saveBtn,false,'<i data-lucide="save"></i> Save changes');refreshIcons();});
     });
-  }
 
-  function loadUserOrders(userId) {
-    var container = document.getElementById('orders-container');
-    db.collection('orders').where('buyerId', '==', userId).get().then(function(snapshot) {
-      if (snapshot.empty) { container.innerHTML = `<div class="empty-state"><i data-lucide="package"></i><h3>No orders yet</h3><p>You haven't uncovered any mysteries yet.</p><a href="browse.html" class="btn btn-primary" style="background:var(--bright-lime); color:var(--ink-black);">Start Shopping</a></div>`; refreshIcons(); return; }
-      var orders = [];
-      snapshot.forEach(function(doc) { var data = doc.data(); if (data.status === 'pending') return; data.id = doc.id; data._time = data.createdAt ? data.createdAt.toMillis() : 0; orders.push(data); });
-      orders.sort(function(a, b) { return b._time - a._time; });
-      if (orders.length === 0) { container.innerHTML = `<div class="empty-state"><i data-lucide="package"></i><h3>No paid orders yet</h3><p>Any abandoned checkouts are hidden here.</p><a href="browse.html" class="btn btn-primary" style="background:var(--bright-lime); color:var(--ink-black);">Start Shopping</a></div>`; refreshIcons(); return; }
-      container.innerHTML = '';
-      orders.forEach(function(order) {
-        var dateStr = order.createdAt ? order.createdAt.toDate().toLocaleDateString('en-ZA', { year: 'numeric', month: 'short', day: 'numeric' }) : 'Just now';
-        var statusClass = order.status === 'paid' ? 'status-paid' : (order.status === 'shipped' ? 'status-shipped' : 'status-cancelled');
-        var itemsHTML = '';
-        order.items.forEach(function(item) { itemsHTML += `<div class="order-item"><div class="order-img" style="background-image:url('${item.imageUrl || item.imageCover}')"></div><div class="order-details"><h4>${item.name}</h4><p>Qty: ${item.quantity}</p></div><div class="order-total">${money(item.price * item.quantity)}</div></div>`; });
-        var mapBtn = order.deliveryLat ? `<a href="https://www.google.com/maps/search/?api=1&query=${order.deliveryLat},${order.deliveryLng}" target="_blank" class="btn-map"><i data-lucide="map-pin" style="width:14px;"></i> View Map</a>` : '';
-        var eddHTML = order.estimatedDelivery ? `<div style="font-size:12px; color:#059669; font-weight:600; margin-top:8px;"><i data-lucide="truck" style="width:12px; display:inline-block; vertical-align:middle; margin-right:4px;"></i> Arriving ${order.estimatedDelivery}</div>` : '';
-        var trackingHTML = '';
-        if (order.status === 'shipped' && order.trackingNumber) { trackingHTML = `<div style="background:#fff; padding:10px; border-radius:8px; border:1px solid var(--border); margin-top:10px;"><div style="font-size:11px; font-weight:700; color:var(--text-muted); text-transform:uppercase;">Tracking Info</div><div style="font-size:14px; font-weight:600; color:var(--ink-black);">${order.trackingCarrier || 'Courier'}: ${order.trackingNumber}</div></div>`; }
-        container.innerHTML += `<div class="order-card"><div class="order-header"><div><div class="order-id">Order #${order.id.slice(0, 8).toUpperCase()}</div><div class="order-date">${dateStr}</div></div><div class="order-status ${statusClass}">${order.status}</div></div><div class="order-items-list">${itemsHTML}</div><div class="delivery-box"><div class="delivery-row"><div class="delivery-info"><h5>Delivery Details</h5><p>${order.deliveryAddress || 'No address provided'}</p><p style="font-weight:600; margin-top:4px;">📞 ${order.deliveryPhone || 'No phone provided'}</p></div>${mapBtn}</div>${eddHTML}${trackingHTML}</div></div>`;
-      });
-      refreshIcons();
+    resetBtn.addEventListener('click',function(){
+      if(!currentUser||!currentUser.email)return;
+      setBusy(resetBtn,true,'Send password reset link');
+      auth.sendPasswordResetEmail(currentUser.email).then(function(){showToast('Password reset email sent. Check your inbox.');})
+      .catch(function(error){showToast(error.message||'Could not send the reset email.',true);})
+      .then(function(){setBusy(resetBtn,false,'<i data-lucide="key-round"></i> Send password reset link');refreshIcons();});
     });
-  }
 
-  document.getElementById('save-settings-btn').addEventListener('click', function() { var newName = document.getElementById('settings-name').value.trim(); var btn = this; if (!newName) return alert('Name cannot be empty'); btn.textContent = 'Saving...'; btn.disabled = true; currentUser.updateProfile({ displayName: newName }).then(function() { alert('Profile updated!'); document.getElementById('user-name').textContent = newName; document.getElementById('user-avatar').textContent = newName.charAt(0).toUpperCase(); btn.textContent = 'Save Changes'; btn.disabled = false; }).catch(function(error) { alert(error.message); btn.textContent = 'Save Changes'; btn.disabled = false; }); });
-  document.getElementById('reset-pw-btn').addEventListener('click', function() { var btn = this; btn.textContent = 'Sending...'; btn.disabled = true; auth.sendPasswordResetEmail(currentUser.email).then(function() { alert('Password reset link sent!'); btn.textContent = 'Reset Password'; btn.disabled = false; }).catch(function(error) { alert(error.message); btn.textContent = 'Reset Password'; btn.disabled = false; }); });
-  var navItems = document.querySelectorAll('.nav-item[data-target]'); var tabContents = document.querySelectorAll('.tab-content');
-  navItems.forEach(function(item) { item.addEventListener('click', function() { document.querySelectorAll('.nav-item[data-target]').forEach(nav => nav.classList.remove('active')); tabContents.forEach(content => content.classList.remove('active')); this.classList.add('active'); document.getElementById(this.getAttribute('data-target')).classList.add('active'); }); });
-  function handleSignOut() { if(confirm('Sign out?')) auth.signOut().then(function() { window.location.href = 'index.html'; }); }
-  document.getElementById('signout-btn').addEventListener('click', handleSignOut); document.getElementById('signout-btn-admin').addEventListener('click', handleSignOut);
-  if (window.lucide) lucide.createIcons();
-})();
-</script>
+    document.querySelectorAll('.nav-item[data-target]').forEach(function(button){
+      button.addEventListener('click',function(){
+        document.querySelectorAll('.nav-item[data-target]').forEach(function(item){item.classList.toggle('active',item===button);});
+        document.querySelectorAll('.tab-panel').forEach(function(panel){panel.hidden=panel.id!==button.getAttribute('data-target');});
+      });
+    });
+    document.getElementById('signout-btn').addEventListener('click',function(){
+      if(!currentUser)return;
+      if(!window.confirm('Are you sure you want to sign out?'))return;
+      this.disabled=true;
+      auth.signOut().then(function(){window.location.replace('login.html');}).catch(function(error){showToast(error.message||'Could not sign out.',true);document.getElementById('signout-btn').disabled=false;});
+    });
+    refreshIcons();
+  })();
+  </script>
 </body>
 </html>
