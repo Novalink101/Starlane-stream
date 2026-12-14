@@ -269,8 +269,9 @@
     if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
     var auth = firebase.auth();
     var isSignup = false;
+    var signingUp = false; // stops the auth listener redirecting before the new account's name is saved
     var params = new URLSearchParams(window.location.search);
-    var redirectUrl = params.get('redirect') || 'index.html';
+    var redirectUrl = params.get('redirect') || 'dashboard.html';
 
     // Plan chosen on the landing page pricing section (kept for the account/subscription step).
     var PLAN_NAMES = { starter: 'Starter', growth: 'Growth', professional: 'Professional' };
@@ -281,9 +282,9 @@
     // Keep redirects on this site; accept relative paths and same-origin URLs only.
     try {
       var target = new URL(redirectUrl, window.location.href);
-      if (target.origin !== window.location.origin) redirectUrl = 'index.html';
+      if (target.origin !== window.location.origin) redirectUrl = 'dashboard.html';
       else redirectUrl = target.href;
-    } catch (e) { redirectUrl = 'index.html'; }
+    } catch (e) { redirectUrl = 'dashboard.html'; }
 
     var titleEl = document.getElementById('auth-title');
     var subEl = document.getElementById('auth-sub');
@@ -412,15 +413,17 @@
 
       setBusy(true, isSignup ? 'Create Account' : 'Sign In');
       if (isSignup) {
+        signingUp = true;
         auth.createUserWithEmailAndPassword(email, password)
           .then(function (credential) {
-            return credential.user.updateProfile({ displayName: fullName });
+            return credential.user.updateProfile({ displayName: fullName }).catch(function () {});
           })
           .then(function () {
             showToast('Your SaleNode account has been created.');
             window.location.replace(redirectUrl);
           })
           .catch(function (error) {
+            signingUp = false;
             if (error && error.code === 'auth/weak-password') shakePassword();
             showToast((error && error.message) || 'We could not create your account.');
             setBusy(false, 'Create Account');
@@ -491,7 +494,7 @@
 
     // Wait for Firebase to restore its session before deciding whether to redirect.
     auth.onAuthStateChanged(function (user) {
-      if (user) window.location.replace(redirectUrl);
+      if (user && !signingUp) window.location.replace(redirectUrl);
     });
   })();
   </script>
