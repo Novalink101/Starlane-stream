@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#141414">
 <meta name="description" content="SaleNode — discover products from connected independent shops, browse catalogues and shop with a simple digital checkout.">
-<title>SaleNode — Retail, connected</title>
+<title>SaleNode - Retail, connected</title>
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -30,6 +30,48 @@
 @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}@keyframes shimmer{to{background-position:-200% 0}}
 @media(max-width:850px){.nav-top{flex-wrap:wrap;gap:11px}.search-form{order:3;max-width:none;flex-basis:100%}.hero{min-height:unset;padding:65px 0}.hero-cards{grid-template-columns:1fr}.hero-card{padding:17px}.footer-grid{grid-template-columns:1fr 1fr}.about-grid{grid-template-columns:1fr;gap:25px}}
 @media(max-width:560px){.container{width:calc(100% - 30px)}.nav-top{padding:11px 15px}.brand{font-size:19px}.nav-btn{padding:9px 10px;font-size:11px}.nav-btn .label{display:none}.tabs{padding:0 12px}.tab{padding:12px 13px}.hero h1{font-size:39px;letter-spacing:-1.8px}.hero p{font-size:14px}.section{padding:40px 0}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.product-body{padding:11px}.product-foot{align-items:flex-start;flex-direction:column}.product-actions{width:100%}.add-btn,.buy-btn{flex:1}.qty{flex:none}.footer-grid{grid-template-columns:1fr;gap:25px}.contact{padding:28px 20px}.banner{padding:40px 18px}.notif-menu{right:-54px}}
+
+/* ===== Design refresh ===== */
+:root{--orange-d:#E85E00;--orange-soft:#fff3ea;--radius:16px;--shadow-sm:0 1px 2px rgba(20,20,20,.05),0 4px 14px rgba(20,20,20,.06);--shadow:0 2px 4px rgba(20,20,20,.04),0 18px 40px rgba(20,20,20,.12)}
+:focus-visible{outline:3px solid #ff9a55;outline-offset:2px;border-radius:8px}
+.header{background:rgba(20,20,20,.92)}
+.search-form input{height:46px;padding-top:0;padding-bottom:0;background:#1d2024}
+.nav-btn,.cart-btn{transition:.2s}.cart-btn:hover{border-color:var(--orange)}
+.tab{position:relative;padding:14px 16px;border-bottom:0}.tab:hover,.tab.active{border-color:transparent}
+.tab:after{content:"";position:absolute;left:14px;right:14px;bottom:0;height:3px;border-radius:3px 3px 0 0;background:var(--orange);transform:scaleX(0);transition:.2s}
+.tab:hover:after,.tab.active:after{transform:scaleX(1)}
+.hero{min-height:620px;padding:92px 0 84px}
+.hero:before{content:"";position:absolute;z-index:1;width:640px;height:640px;right:-150px;top:-190px;background:radial-gradient(circle,#ff6b0033,transparent 65%);pointer-events:none}
+.hero h1{letter-spacing:-2.4px;text-wrap:balance}
+.hero p{font-size:17px;margin-bottom:28px}
+.hero-cta{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:46px}
+.btn-orange{padding:14px 24px;border-radius:12px;box-shadow:0 8px 22px #ff6b0040;transition:.2s}.btn-orange:hover{transform:translateY(-2px)}
+.btn-ghost{display:inline-flex;align-items:center;gap:8px;padding:14px 24px;border-radius:12px;border:1px solid #ffffff40;background:#ffffff0d;color:#fff;font-size:13px;font-weight:800;transition:.2s}.btn-ghost:hover{border-color:#fff;background:#ffffff1a}
+.btn-orange svg,.btn-ghost svg{width:16px}
+.hero-card{position:relative;padding:20px 22px;gap:8px;background:#15171be0}.hero-card strong{font-size:16px;padding-right:22px}
+.hero-arrow{position:absolute;top:20px;right:20px;width:18px;height:18px;color:#8a919c;transition:.2s}.hero-card:hover .hero-arrow{color:var(--orange);transform:translate(2px,-2px)}
+.cats{padding:36px 0 0}.cat-row{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.cat{display:flex;align-items:center;gap:12px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:#fff;font:600 14px var(--font-display);transition:.2s}
+.cat:hover{border-color:#ffb17c;box-shadow:var(--shadow-sm);transform:translateY(-2px)}
+.cat-ico{width:40px;height:40px;flex:none;border-radius:11px;background:var(--orange-soft);color:var(--orange-d);display:grid;place-items:center}.cat-ico svg{width:19px;height:19px}
+.section{padding:64px 0}#shop{background:var(--surface2)}
+.section-head h2 svg{width:20px;height:20px;padding:7px;box-sizing:content-box;background:var(--orange-soft);border-radius:11px}
+.see-all{padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:#fff;transition:.2s}.see-all:hover{border-color:var(--orange);color:var(--orange-d)}
+.product-card{border-color:transparent;box-shadow:var(--shadow-sm)}.product-card:hover{border-color:transparent;box-shadow:var(--shadow)}.product-card:hover .product-title{color:var(--orange-d)}
+.product-body{padding:16px 16px 18px;gap:6px}.product-title{font-size:14px;font-weight:700;transition:.2s}
+.product-meta{font-size:10px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:#98a0ab}
+.price{font:700 19px var(--font-display)}
+.product-foot{flex-direction:column;align-items:stretch;gap:12px}.product-actions{width:100%}.add-btn{flex:1;padding:10px 12px;border-radius:9px;transition:.2s}.qty{border-radius:9px}.qty button{padding:8px 10px}
+.empty{background:#fff}
+.banner{padding:68px 28px;border-radius:24px;background:linear-gradient(135deg,#17191d 0%,#241709 100%)}
+.about{padding:80px 0}.about h2{text-wrap:balance}
+.contact{padding:42px 34px;border:1px solid #2c3037;background:linear-gradient(160deg,#17191d,#1f2228)}
+.contact a{display:inline-flex;padding:12px 22px;border-radius:10px;background:var(--orange);color:#fff;transition:.2s}.contact a:hover{background:var(--orange-d)}
+.footer{padding:64px 0 30px}.footer-col h4{font-size:11px;letter-spacing:.9px;text-transform:uppercase}
+.footer-bottom{margin-top:44px;padding-top:22px;border-top:1px solid #ffffff14;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:11px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media(max-width:850px){.cat-row{grid-template-columns:repeat(3,1fr)}.hero{padding:70px 0}.hero-cta{margin-bottom:32px}.about{padding:60px 0}}
+@media(max-width:560px){.cat-row{display:flex;overflow-x:auto;scrollbar-width:none;margin:0 -15px;padding:2px 15px}.cat-row::-webkit-scrollbar{display:none}.cat{flex:none}.section{padding:44px 0}.hero-cta a{flex:1;justify-content:center;padding:14px 16px}.hero p{font-size:15px}.footer-bottom{flex-direction:column}}
 </style>
 </head>
 <body>
@@ -67,15 +109,17 @@
     <span class="eyebrow"><i data-lucide="zap"></i> Retail, connected</span>
     <h1>Everything your shop needs.<br><span>Connected in one place.</span></h1>
     <p>Discover products from connected shops, browse their catalogues and shop with a simple digital experience. SaleNode connects products, stock, checkout and customers.</p>
+    <div class="hero-cta"><a class="btn-orange" href="browse.html"><i data-lucide="shopping-bag"></i> Explore products</a><a class="btn-ghost" href="shops.html"><i data-lucide="store"></i> Manage your shop</a></div>
     <div class="hero-cards">
-      <a class="hero-card" href="browse.html"><span class="hero-icon"><i data-lucide="shopping-bag"></i></span><strong>Explore products</strong><small>Browse available products and discover what participating shops have to offer.</small></a>
-      <a class="hero-card" href="shops.html"><span class="hero-icon"><i data-lucide="store"></i></span><strong>Manage your shop</strong><small>Sign in, choose a shop and manage its products, inventory and sales.</small></a>
-      <a class="hero-card" href="login.html?mode=signup"><span class="hero-icon"><i data-lucide="scan-line"></i></span><strong>Get started with SaleNode</strong><small>Bring your retail operations together using the devices you already own.</small></a>
+      <a class="hero-card" href="browse.html"><span class="hero-icon"><i data-lucide="shopping-bag"></i></span><strong>Explore products</strong><small>Browse available products and discover what participating shops have to offer.</small><i data-lucide="arrow-up-right" class="hero-arrow"></i></a>
+      <a class="hero-card" href="shops.html"><span class="hero-icon"><i data-lucide="store"></i></span><strong>Manage your shop</strong><small>Sign in, choose a shop and manage its products, inventory and sales.</small><i data-lucide="arrow-up-right" class="hero-arrow"></i></a>
+      <a class="hero-card" href="login.html?mode=signup"><span class="hero-icon"><i data-lucide="scan-line"></i></span><strong>Get started with SaleNode</strong><small>Bring your retail operations together using the devices you already own.</small><i data-lucide="arrow-up-right" class="hero-arrow"></i></a>
     </div>
   </div>
 </section>
 
-<section class="section" id="trending" style="padding-bottom:0">
+<section class="cats" aria-label="Shop by category"><div class="container"><div class="cat-row"><a class="cat" href="browse.html?category=Groceries"><span class="cat-ico"><i data-lucide="shopping-basket"></i></span>Groceries</a><a class="cat" href="browse.html?category=Fashion"><span class="cat-ico"><i data-lucide="shirt"></i></span>Fashion</a><a class="cat" href="browse.html?category=Electronics"><span class="cat-ico"><i data-lucide="smartphone"></i></span>Electronics</a><a class="cat" href="browse.html?category=Home"><span class="cat-ico"><i data-lucide="sofa"></i></span>Home</a><a class="cat" href="browse.html?category=Other"><span class="cat-ico"><i data-lucide="layout-grid"></i></span>Other</a></div></div></section>
+<section class="section" id="trending">
   <div class="container">
     <div class="section-head"><h2><i data-lucide="flame"></i> Trending products</h2><a class="see-all" href="browse.html?filter=trending">See all <i data-lucide="arrow-right"></i></a></div>
     <div class="grid" id="trendingGrid"></div>
@@ -91,7 +135,7 @@
     </div>
   </div>
 </section>
-<section class="section" style="padding-top:0">
+<section class="section">
   <div class="container"><div class="banner">
     <h2>Run your shop with SaleNode</h2>
     <p>Manage products, stock and checkout from the smartphones and computers you already own. Start with your shop workspace and grow from there.</p>
@@ -107,7 +151,7 @@
   <div class="footer-col"><h4>Discover</h4><a href="browse.html">Browse products</a><a href="browse.html?filter=trending">Trending products</a><a href="cart.html">Your cart</a></div>
   <div class="footer-col"><h4>For shops</h4><a href="shops.html">Shop workspace</a><a href="login.html?mode=signup">Create an account</a><a href="legal.html">Terms and policies</a></div>
   <div class="footer-col"><h4>SaleNode</h4><a href="#about">About</a><a href="mailto:support@salenode.co.za">Contact</a><a href="account.html">My account</a></div>
-</div></div></footer>
+</div><div class="footer-bottom"><span>&copy; <span id="yr"></span> SaleNode. All rights reserved.</span><span>Retail, connected.</span></div></div></footer>
 
 <script>
 (function(){
@@ -221,7 +265,7 @@ function initAuth(){
   }catch(err){console.error('Firebase initialization failed:',err);showToast('Some account features are unavailable','alert-circle')}
 }
 $('searchForm').addEventListener('submit',e=>{e.preventDefault();location.href='browse.html?search='+encodeURIComponent($('search-bar').value.trim())});
-document.addEventListener('DOMContentLoaded',()=>{icons();initHero();updateCart();initAuth();loadProducts();});
+document.addEventListener('DOMContentLoaded',()=>{const yr=$('yr');if(yr)yr.textContent=new Date().getFullYear();icons();initHero();updateCart();initAuth();loadProducts();});
 })();
 </script>
 </body>
