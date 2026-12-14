@@ -55,7 +55,7 @@
   <div class="pos-layout">
     <section class="catalog">
       <div class="catalog-head">
-        <div class="search-row"><div class="search-wrap"><span class="search-symbol">⌕</span><input id="search" placeholder="Search products or scan a barcode..." autocomplete="off"></div><button class="scan-btn" id="focusSearch">＋ Add item</button></div>
+        <div class="search-row"><div class="search-wrap"><span class="search-symbol">⌕</span><input id="search" placeholder="Search products or scan a barcode..." autocomplete="off"></div><button class="scan-btn" id="focusSearch">＋ Add item</button><button class="scan-btn" id="scanBtn">Scan</button></div>
         <div class="categories" id="categories"><button class="cat active" data-category="All">All items</button><button class="cat" data-category="General">General</button></div>
       </div>
       <div class="catalog-body"><p class="section-caption">PRODUCTS</p><div class="product-grid" id="productGrid"><div class="empty">Loading your products…</div></div></div>
@@ -84,19 +84,12 @@
 </div>
 <div class="toast" id="toast"></div>
 <div class="receipt" id="receipt"></div>
-<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 // Paste the same Firebase project configuration used by your existing SaleNode app.
-const firebaseConfig = {
-  apiKey: "PASTE_EXISTING_FIREBASE_API_KEY",
-  authDomain: "PASTE_EXISTING_AUTH_DOMAIN",
-  projectId: "PASTE_EXISTING_PROJECT_ID",
-  storageBucket: "PASTE_EXISTING_STORAGE_BUCKET",
-  messagingSenderId: "PASTE_EXISTING_MESSAGING_SENDER_ID",
-  appId: "PASTE_EXISTING_APP_ID"
-};
+const firebaseConfig={apiKey:"AIzaSyAxki2vcYmVeZav7N1WybofdvN3n6Aa0rk",authDomain:"starlane-stream.firebaseapp.com",projectId:"starlane-stream",storageBucket:"starlane-stream.firebasestorage.app",messagingSenderId:"115625325145",appId:"1:115625325145:web:b14025df503bbe2b7d7748"};
 let db=null, auth=null, shopId=null, products=[], cart=new Map(), selectedCategory="All", paymentMethod="Cash", discountAmount=0, taxRate=0;
 const $=id=>document.getElementById(id), money=n=>"R"+Number(n||0).toFixed(2);
 function notify(message){const el=$("toast");el.textContent=message;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),3200)}
@@ -147,17 +140,17 @@ async function completeSale(){
  const t=totals(),received=Number($("cashReceived").value||0);
  if(paymentMethod==="Cash"&&received<t.total){notify("Amount received is less than the total due.");return}
  const saleItems=entries.map(([id,x])=>({productId:id,name:x.product.name||x.product.title||"Product",sku:x.product.sku||"",qty:x.qty,unitPrice:productPrice(x.product),lineTotal:productPrice(x.product)*x.qty}));
- const sale={shopId,items:saleItems,subtotal:t.subtotal,discount:t.discount,tax:t.tax,total:t.total,paymentMethod,amountReceived:paymentMethod==="Cash"?received:t.total,change:paymentMethod==="Cash"?Math.max(0,received-t.total):0,customerName:$("customer").value.trim(),status:"completed",createdAt:firebase.firestore.FieldValue.serverTimestamp()};
+ const sale={shopId,items:saleItems,subtotal:t.subtotal,discount:t.discount,tax:t.tax,total:t.total,paymentMethod,amountReceived:paymentMethod==="Cash"?received:t.total,change:paymentMethod==="Cash"?Math.max(0,received-t.total):0,customerName:$("customer").value.trim(),status:"completed",createdBy:auth.currentUser.uid,createdAt:firebase.firestore.FieldValue.serverTimestamp()};
  $("completeSale").disabled=true;
  try{
   await db.runTransaction(async tx=>{
    const refs=entries.map(([id])=>db.collection("products").doc(id));
    const snaps=[];for(const ref of refs)snaps.push(await tx.get(ref));
    snaps.forEach((snap,i)=>{if(!snap.exists)throw new Error("A product was removed. Refresh the page.");const p=snap.data(),qty=entries[i][1].qty;const stock=Number(p.stockQty??p.stock??p.quantity??0);if(stock<qty)throw new Error("Insufficient stock for "+(p.name||"a product"));});
-   snaps.forEach((snap,i)=>{const p=snap.data(),qty=entries[i][1].qty;const field=p.stockQty!==undefined?"stockQty":(p.stock!==undefined?"stock":"quantity");tx.update(refs[i],{[field]:firebase.firestore.FieldValue.increment(-qty),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});});
+   snaps.forEach((snap,i)=>{const p=snap.data(),qty=entries[i][1].qty;const field=p.stockQty!==undefined?"stockQty":(p.stock!==undefined?"stock":"quantity");tx.update(refs[i],{[field]:firebase.firestore.FieldValue.increment(-qty),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});const stock=Number(p.stockQty??p.stock??p.quantity??0);tx.set(db.collection("stockMovements").doc(),{shopId,productId:refs[i].id,productName:p.name||"Product",type:"OUT",quantity:qty,previousQty:stock,newQty:stock-qty,note:"Point of sale",createdAt:firebase.firestore.FieldValue.serverTimestamp(),createdBy:auth.currentUser.uid});});
    const saleRef=db.collection("sales").doc();tx.set(saleRef,sale);
   });
-  makeReceipt({...sale,items:saleItems});cart.clear();discountAmount=0;$("discount").value="";$("customer").value="";$("cashReceived").value="";renderCart();notify("Sale completed successfully.");window.print();
+  makeReceipt({...sale,items:saleItems});loadProducts();cart.clear();discountAmount=0;$("discount").value="";$("customer").value="";$("cashReceived").value="";renderCart();notify("Sale completed successfully.");window.print();
  }catch(e){console.error(e);notify(e.message||"Could not complete sale.");}
  finally{$("completeSale").disabled=cart.size===0;}
 }
@@ -167,7 +160,7 @@ function startFirebase(){
  try{
   if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);auth=firebase.auth();db=firebase.firestore();
   auth.onAuthStateChanged(async user=>{
-   if(!user){$("connection").textContent="Sign in required";notify("Sign in to your SaleNode account to load store products.");return}
+   if(!user){location.href="login.html?redirect=pos.html";return}
    const stored=sessionStorage.getItem("salenode_selected_shop_id");
    if(stored){const snap=await db.collection("shops").doc(stored).get();if(snap.exists&&snap.data().ownerId===user.uid){shopId=stored;$("shopName").textContent=snap.data().name||"Your store";await loadProducts();return}}
    const owned=await db.collection("shops").where("ownerId","==",user.uid).limit(1).get();
@@ -178,7 +171,7 @@ function startFirebase(){
 }
 async function loadProducts(){
  $("connection").textContent="Loading products…";
- try{const snap=await db.collection("products").where("shopId","==",shopId).get();products=snap.docs.map(d=>({id:d.id,...d.data()}));$("connection").textContent="Connected";renderCategories();renderProducts();renderCart();}
+ try{const snap=await db.collection("products").where("shopId","==",shopId).get();products=snap.docs.map(d=>({id:d.id,...d.data()})).filter(p=>p.active!==false);$("connection").textContent="Connected";renderCategories();renderProducts();renderCart();}
  catch(e){console.error(e);$("connection").textContent="Could not load";notify("Could not load products. Check your Firestore rules and schema.");}
 }
 const demoProducts=[
@@ -197,6 +190,37 @@ $("cashReceived").addEventListener("input",updateChange);
 document.querySelectorAll(".method").forEach(b=>b.onclick=()=>{paymentMethod=b.dataset.method;document.querySelectorAll(".method").forEach(x=>x.classList.toggle("active",x===b));$("cashRow").classList.toggle("show",paymentMethod==="Cash");updateChange()});
 $("completeSale").onclick=completeSale;
 $("search").addEventListener("keydown",e=>{if(e.key==="Enter"){const code=e.target.value.trim().toLowerCase();const match=products.find(p=>String(p.barcode||"").toLowerCase()===code||String(p.sku||"").toLowerCase()===code);if(match){addToCart(match.id);e.target.value="";renderProducts()}}});
+// Camera barcode scanner (works where the browser has BarcodeDetector, e.g. Chrome on Android).
+let stopScan=null;
+async function scanBarcode(onCode){
+  if(stopScan)return;
+  if(!('BarcodeDetector' in window)||!navigator.mediaDevices?.getUserMedia){notify('Camera scanning is not supported in this browser. Type the code instead.');return}
+  const overlay=document.createElement('div'),video=document.createElement('video'),cancel=document.createElement('button');
+  overlay.style.cssText='position:fixed;inset:0;z-index:100;background:#000e;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px';
+  video.muted=true;video.playsInline=true;video.style.cssText='width:100%;max-width:520px;max-height:70vh;border-radius:14px';
+  cancel.type='button';cancel.textContent='Cancel scan';cancel.style.cssText='border:0;border-radius:10px;padding:12px 22px;background:#fff;font-weight:700';
+  overlay.append(video,cancel);document.body.append(overlay);
+  let stream=null,closed=false;
+  stopScan=()=>{closed=true;stream?.getTracks().forEach(t=>t.stop());overlay.remove();stopScan=null};
+  cancel.onclick=()=>stopScan();
+  try{
+    const detector=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e','code_128','code_39']});
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
+    if(closed){stream.getTracks().forEach(t=>t.stop());return}
+    video.srcObject=stream;await video.play();
+    const tick=async()=>{
+      if(closed)return;
+      try{const hits=await detector.detect(video);if(hits.length&&!closed){stopScan();onCode(hits[0].rawValue);return}}catch(e){}
+      setTimeout(tick,150);
+    };
+    tick();
+  }catch(e){if(!closed){stopScan();notify('Could not open the camera. Allow camera access and try again.')}}
+}
+$("scanBtn").onclick=()=>scanBarcode(code=>{
+  const match=products.find(p=>String(p.barcode||p.sku||"")===code);
+  if(!match){notify("No product with barcode "+code);return}
+  notify("Scanned: "+(match.name||"product"));addToCart(match.id);
+});
 startFirebase();
 </script>
 </body>
