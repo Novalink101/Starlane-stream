@@ -161,7 +161,7 @@
       <div class="form-grid">
         <div class="field full"><label for="pName">Product name *</label><input id="pName" required maxlength="120" placeholder="e.g. 500ml Still Water"></div>
         <div class="field"><label for="pCategory">Category</label><input id="pCategory" maxlength="60" placeholder="e.g. Drinks"></div>
-        <div class="field"><label for="pBarcode">Barcode / SKU</label><input id="pBarcode" maxlength="80" placeholder="Scan or enter code"><div class="actions"><button type="button" class="mini" id="scanCodeBtn">Scan with camera</button><button type="button" class="mini" id="makeCodeBtn">Generate code</button></div><span class="hint">Scan or type the barcode on the product, or generate one if it has none.</span></div>
+        <div class="field"><label for="pBarcode">Barcode / SKU</label><input id="pBarcode" maxlength="80" placeholder="Scan or enter code"><div class="actions"><button type="button" class="mini" id="scanCodeBtn">Scan with camera</button><button type="button" class="mini" id="makeCodeBtn">Generate code</button></div><span class="hint">Scan or type the barcode on the product, or generate one if it has none.</span><div id="barcodePreview" hidden style="text-align:center"><svg id="barcodeSvg" style="max-width:100%;height:auto"></svg></div></div>
         <div class="field"><label for="pCost">Buying price (R)</label><input id="pCost" type="number" min="0" step="0.01" placeholder="0.00"></div>
         <div class="field"><label for="pPrice">Selling price (R) *</label><input id="pPrice" type="number" min="0" step="0.01" required placeholder="0.00"></div>
         <div class="field"><label for="pStock">Opening stock quantity</label><input id="pStock" type="number" min="0" step="1" value="0"></div>
@@ -180,6 +180,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
 <script>
   // Same Firebase project configuration used by index.html and login.html.
   const firebaseConfig = {
@@ -204,7 +205,18 @@
     $('pPrice').value=doc?.sellingPrice??''; $('pStock').value=doc?.stockQty??0;
     $('pLowStock').value=doc?.lowStockThreshold??5; $('pImage').value=doc?.imageUrl||'';
     $('pDescription').value=doc?.description||'';
+    showBarcode();
     $('productModal').classList.add('show'); $('pName').focus();
+  }
+  // Draws the bars for whatever is in the barcode field.
+  function showBarcode(){
+    const value=$('pBarcode').value.trim();
+    $('barcodePreview').hidden=true;
+    if(!value||!window.JsBarcode)return;
+    try{
+      JsBarcode('#barcodeSvg',value,{format:'CODE128',width:2,height:60,fontSize:13,margin:8});
+      $('barcodePreview').hidden=false;
+    }catch(e){} // characters Code 128 cannot encode
   }
   function closeModal(){stopScan?.();$('productModal').classList.remove('show');$('productForm').reset();editingId=null;$('pStock').value=0;$('pLowStock').value=5;}
   function stockState(p){
@@ -503,13 +515,15 @@
       tick();
     }catch(e){if(!closed){stopScan();toast('Could not open the camera. Allow camera access and try again.')}}
   }
-  $('scanCodeBtn').addEventListener('click',()=>scanBarcode(code=>{$('pBarcode').value=code;toast('Barcode scanned.');}));
+  $('scanCodeBtn').addEventListener('click',()=>scanBarcode(code=>{$('pBarcode').value=code;showBarcode();toast('Barcode scanned.');}));
   $('makeCodeBtn').addEventListener('click',()=>{
     if($('pBarcode').value.trim()&&!confirm('Replace the current barcode with a new one?'))return;
     let code;
     do{code='SN'+Date.now().toString().slice(-9)+Math.floor(Math.random()*90+10);}while(productDocs.some(p=>p.barcode===code));
     $('pBarcode').value=code;
+    showBarcode();
   });
+  $('pBarcode').addEventListener('input',showBarcode);
   // USB scanners press Enter after the code; that must not save the form early.
   $('pBarcode').addEventListener('keydown',e=>{if(e.key==='Enter')e.preventDefault();});
   $('addProductBtn').addEventListener('click',()=>openModal());
