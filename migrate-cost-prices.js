@@ -1,13 +1,26 @@
 // Moves costPrice from public `products` documents into `product_private`.
 // Preview (changes nothing):  node migrate-cost-prices.js
 // Migrate:                    node migrate-cost-prices.js --apply
-// Run once from Google Cloud Shell, signed in as a project owner (no key file needed).
+// Credentials come from the environment (for example, variables set in Render):
+//   FIREBASE_SERVICE_ACCOUNT (the whole JSON), or
+//   FIREBASE_CLIENT_EMAIL and FIREBASE_PRIVATE_KEY.
 // Do not deploy this with the website.
 const fs = require('fs');
-const { initializeApp, applicationDefault } = require('firebase-admin/app');
+const { initializeApp, applicationDefault, cert } = require('firebase-admin/app');
 const { getFirestore, FieldValue } = require('firebase-admin/firestore');
 
-initializeApp({ credential: applicationDefault(), projectId: 'starlane-stream' });
+function credential() {
+  const { FIREBASE_SERVICE_ACCOUNT: json, FIREBASE_CLIENT_EMAIL: clientEmail,
+    FIREBASE_PRIVATE_KEY: privateKey } = process.env;
+  if (json) return cert(JSON.parse(json));
+  if (clientEmail && privateKey) {
+    return cert({ projectId: 'starlane-stream', clientEmail,
+      privateKey: privateKey.replace(/\\n/g, '\n') });
+  }
+  return applicationDefault();
+}
+
+initializeApp({ credential: credential(), projectId: 'starlane-stream' });
 const db = getFirestore();
 const APPLY = process.argv.includes('--apply');
 
