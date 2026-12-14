@@ -98,6 +98,11 @@ h1,h2,h3{letter-spacing:-.03em;line-height:1.1;text-wrap:balance}
 .swipe{display:none;text-align:center;font-size:12px;font-weight:700;color:var(--mut);margin-top:-6px}
 @media(max-width:980px){.plans{gap:14px}.plan{padding:30px 20px}.plan.pop{padding:38px 22px 30px}.pp b{font-size:36px}.plan.pop .pp b{font-size:42px}.lim{font-size:13px;padding:12px}.plan .ul li{font-size:13px}.cmbar{margin-top:-30px;border-radius:18px}}
 @media(max-width:720px){.plans{position:relative;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;gap:16px;max-width:none;margin:0 -20px;padding:24px 20px 30px}.plans::-webkit-scrollbar{display:none}.plan,.plan.pop{flex:0 0 82%;max-width:340px;scroll-snap-align:center;padding:36px 26px 30px;transform:none}.pp b{font-size:44px}.plan.pop .pp b{font-size:50px}.swipe{display:block}}
+[hidden]{display:none!important}
+.acct{position:relative}.avatar{width:42px;height:42px;border-radius:50%;border:2px solid #ffd2b3;background:linear-gradient(135deg,var(--o2),var(--od)) center/cover;color:#fff;font:800 16px Inter,sans-serif;display:grid;place-items:center;cursor:pointer;transition:.2s}.avatar:hover,.avatar[aria-expanded="true"]{box-shadow:0 0 0 4px var(--soft)}
+.acct-menu{position:absolute;right:0;top:54px;min-width:240px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh2);padding:8px;z-index:60}
+.acct-who{padding:10px 12px 12px;border-bottom:1px solid var(--line);margin-bottom:6px}.acct-who b{display:block;font-size:14px}.acct-who small{display:block;color:var(--mut);font-size:12px;overflow-wrap:anywhere}
+.acct-menu a,.acct-menu button{display:block;width:100%;text-align:left;padding:10px 12px;border:0;background:none;border-radius:9px;font:600 14px Inter,sans-serif;color:var(--ink);cursor:pointer}.acct-menu a:hover,.acct-menu button:hover{background:var(--bg2)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -105,7 +110,7 @@ h1,h2,h3{letter-spacing:-.03em;line-height:1.1;text-wrap:balance}
 <header class="nav" id="nav"><div class="wrap nav-in">
   <a class="logo" href="index.html" aria-label="SaleNode home"><svg viewBox="0 0 100 113" aria-hidden="true"><path fill="#F97316" d="M55 0H100V30H68L30 68H0V31H24L55 0Z"/><path fill="#F97316" d="M70 45H100V82H75L44 113H0V84H31L70 45Z"/></svg><span>Sale<b>Node</b></span></a>
   <nav class="links" aria-label="Main"><a href="#features">Features</a><a href="#how">How it works</a><a href="#business">For businesses</a><a href="#pricing">Pricing</a></nav>
-  <div class="nav-r"><a class="login" id="login-link" href="login.html">Login</a><a class="btn btn-p btn-sm" id="start-link" href="login.html?mode=signup">Get started</a></div>
+  <div class="nav-r"><a class="login" id="login-link" href="login.html">Login</a><a class="btn btn-p btn-sm" id="start-link" href="login.html?mode=signup">Get started</a><div class="acct" id="acct" hidden><button class="avatar" id="avatar-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Account menu"><span id="avatar-ini">S</span></button><div class="acct-menu" id="acct-menu" hidden><div class="acct-who"><b id="acct-name">Your account</b><small id="acct-email"></small></div><a href="dashboard.html">Dashboard</a><a href="account.html">My account</a><button type="button" id="signout-btn">Sign out</button></div></div></div>
 </div></header>
 
 <section class="hero"><div class="hero-bg" id="heroBg" aria-hidden="true"></div><div class="hero-ov" aria-hidden="true"></div><div class="wrap hero-g"><div><span class="pill"><i data-lucide="layout-dashboard"></i> Complete business management</span><h1>Your business. Your products. Your sales. <span>One platform.</span></h1><p class="lead">Manage your products, track inventory, accept online orders and grow your business with SaleNode. Everything you need to sell, connected in one place.</p><div class="cta"><a class="btn btn-p" href="login.html?mode=signup">Start your free trial <i data-lucide="arrow-right"></i></a><a class="btn btn-s" href="#features">Explore SaleNode <i data-lucide="arrow-down"></i></a></div><p class="note"><i data-lucide="badge-check"></i> From R199 / month. 2 months free on Starter and Growth. 0% sales commission.</p><div class="chips"><span><i data-lucide="package"></i>Products</span><span><i data-lucide="boxes"></i>Inventory</span><span><i data-lucide="receipt"></i>Point of Sale</span><span><i data-lucide="store"></i>Online storefront</span><span><i data-lucide="qr-code"></i>QR-code shopping</span><span><i data-lucide="bar-chart-3"></i>Sales analytics</span><span><i data-lucide="shopping-cart"></i>Orders</span></div></div></div><div class="hero-dots" id="heroDots" role="group" aria-label="Hero photos"></div></section>
@@ -167,7 +172,23 @@ document.addEventListener('DOMContentLoaded',()=>{
   document.querySelectorAll('.plan [data-plan]').forEach(a=>a.addEventListener('click',()=>{try{localStorage.setItem('salenode_selected_plan',a.dataset.plan)}catch(e){}}));
   try{ // Signed-in owners get a shortcut into the existing app; sign-in itself is unchanged.
     if(!firebase.apps.length)firebase.initializeApp(cfg);
-    firebase.auth().onAuthStateChanged(u=>{if(u){$('login-link').textContent='Account';$('login-link').href='account.html';$('start-link').textContent='Open dashboard';$('start-link').href='shops.html';document.querySelectorAll('.plan [data-plan]').forEach(a=>{a.href='account.html?plan='+a.dataset.plan})}});
+    const auth=firebase.auth(),menu=$('acct-menu'),ab=$('avatar-btn');
+    const closeMenu=()=>{menu.hidden=true;ab.setAttribute('aria-expanded','false')};
+    ab.addEventListener('click',e=>{e.stopPropagation();const o=menu.hidden;menu.hidden=!o;ab.setAttribute('aria-expanded',String(o))});
+    document.addEventListener('click',e=>{if(!e.target.closest('#acct'))closeMenu()});
+    document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()});
+    $('signout-btn').addEventListener('click',()=>auth.signOut().then(()=>location.reload()));
+    // Signed in or just registered: show the profile icon and send people to their dashboard.
+    auth.onAuthStateChanged(u=>{
+      $('login-link').hidden=!!u;$('acct').hidden=!u;
+      if(!u)return;
+      const n=(u.displayName||'').trim(),em=u.email||'';
+      $('avatar-ini').textContent=(n||em||'S').charAt(0).toUpperCase();
+      if(u.photoURL){ab.style.backgroundImage='url("'+u.photoURL.replace(/"/g,'%22')+'")';$('avatar-ini').hidden=true}
+      $('acct-name').textContent=n||'Your account';$('acct-email').textContent=em;
+      $('start-link').textContent='Go to dashboard';$('start-link').href='dashboard.html';
+      document.querySelectorAll('.plan [data-plan]').forEach(a=>{a.href='account.html?plan='+a.dataset.plan});
+    });
   }catch(e){console.warn('Auth unavailable:',e)}
 });
 })();
