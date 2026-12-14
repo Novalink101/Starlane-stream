@@ -55,7 +55,7 @@
       <div class="nav-label">Workspace</div>
       <nav class="nav">
         <a class="nav-link active" href="#overview"><i class="fa-solid fa-grid-2"></i> Overview</a>
-        <a class="nav-link" href="#products" data-module="Products"><i class="fa-solid fa-box"></i> Products</a>
+        <a class="nav-link" href="products.html"><i class="fa-solid fa-box"></i> Products</a>
         <a class="nav-link" href="#inventory" data-module="Inventory"><i class="fa-solid fa-warehouse"></i> Inventory</a>
         <a class="nav-link" href="#sales" data-module="Sales"><i class="fa-solid fa-receipt"></i> Sales & transactions</a>
         <a class="nav-link" href="#customers" data-module="Customers"><i class="fa-solid fa-users"></i> Customers</a>
@@ -141,6 +141,7 @@
         var shop=doc.data()||{};
         if(shop.ownerId!==user.uid){showError('Access not permitted','This shop is not linked to the signed-in account. Choose one of your own shops to continue.');return;}
         if(String(shop.status||'active').toLowerCase()!=='active'){showError('Shop is inactive','This shop is currently inactive. Return to your shop list or contact the account owner.');return;}
+        try{sessionStorage.setItem('salenode_selected_shop_id',selectedShopId);}catch(e){}
         var shopName=shop.name||shop.businessName||'Your shop';
         document.getElementById('sideShopName').textContent=shopName;
         document.getElementById('topShopName').textContent=shopName;
@@ -167,10 +168,10 @@
     document.getElementById('viewShops').addEventListener('click',function(){window.location.href='shops.html';});
     document.getElementById('accountBtn').addEventListener('click',function(){window.location.href='account.html';});
     document.getElementById('signOut').addEventListener('click',function(){auth.signOut().then(function(){window.location.href='login.html';}).catch(function(){showToast('Could not sign out. Try again.');});});
-    document.getElementById('addProduct').addEventListener('click',function(){showToast('The Products module is the next page to build.');});
+    document.getElementById('addProduct').addEventListener('click',function(){window.location.href='products.html?shopId='+encodeURIComponent(selectedShopId);});
     document.querySelectorAll('[data-module]').forEach(function(link){link.addEventListener('click',function(event){event.preventDefault();showToast(link.getAttribute('data-module')+' is not built yet.');});});
     document.getElementById('mobileMenu').addEventListener('click',function(){document.getElementById('sidebar').classList.toggle('open');});
     document.addEventListener('click',function(event){var side=document.getElementById('sidebar');if(window.innerWidth<=760&&side.classList.contains('open')&&!side.contains(event.target)&&!document.getElementById('mobileMenu').contains(event.target)){side.classList.remove('open');}});
   </script>
 </body>
-  </html>
+</html>
