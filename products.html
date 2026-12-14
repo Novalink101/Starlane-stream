@@ -90,6 +90,8 @@
     .loading{padding:35px;text-align:center;color:var(--muted);font-size:13px}
     @media(max-width:850px){.app{grid-template-columns:1fr}aside{display:none}main{padding:20px 15px 85px}.mobile-nav{display:flex;position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);justify-content:space-around;padding:9px 4px calc(9px + env(safe-area-inset-bottom));z-index:5}.mobile-nav a{font-size:10px;color:#626b78;text-decoration:none;text-align:center}.mobile-nav a span{display:block;font-size:17px;margin-bottom:3px}.mobile-nav a.active{color:#c65300;font-weight:800}.heading{align-items:flex-start;flex-direction:column}.heading .primary{width:100%}.table-wrap{overflow-x:auto}table{min-width:760px}}
     @media(max-width:520px){.topline{margin-bottom:20px}.account{font-size:10px}.toolbar{padding:10px}.toolbar select{flex:1}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.modal-head,form{padding-left:17px;padding-right:17px}}
+    #printArea{display:none}
+    @media print{body>*:not(#printArea){display:none!important}body{background:#fff}#printArea{display:grid!important;grid-template-columns:repeat(3,1fr);gap:4mm}.label-card{border:1px solid #ddd;padding:2mm;text-align:center;break-inside:avoid;color:#000;font-family:Arial,sans-serif}.label-card svg{max-width:100%;height:auto}.label-card strong,.label-card small{display:block;font-size:11px}}
   </style>
 </head>
 <body>
@@ -161,7 +163,7 @@
       <div class="form-grid">
         <div class="field full"><label for="pName">Product name *</label><input id="pName" required maxlength="120" placeholder="e.g. 500ml Still Water"></div>
         <div class="field"><label for="pCategory">Category</label><input id="pCategory" maxlength="60" placeholder="e.g. Drinks"></div>
-        <div class="field"><label for="pBarcode">Barcode / SKU</label><input id="pBarcode" maxlength="80" placeholder="Scan or enter code"><div class="actions"><button type="button" class="mini" id="scanCodeBtn">Scan with camera</button><button type="button" class="mini" id="makeCodeBtn">Generate code</button></div><span class="hint">Scan or type the barcode on the product, or generate one if it has none.</span><div id="barcodePreview" hidden style="text-align:center"><svg id="barcodeSvg" style="max-width:100%;height:auto"></svg></div></div>
+        <div class="field"><label for="pBarcode">Barcode / SKU</label><input id="pBarcode" maxlength="80" placeholder="Scan or enter code"><div class="actions"><button type="button" class="mini" id="scanCodeBtn">Scan with camera</button><button type="button" class="mini" id="makeCodeBtn">Generate code</button></div><span class="hint">Scan or type the barcode on the product, or generate one if it has none.</span><div id="barcodePreview" hidden style="text-align:center"><svg id="barcodeSvg" style="max-width:100%;height:auto"></svg><br><button type="button" class="mini" id="printLabelsBtn">Print labels</button></div></div>
         <div class="field"><label for="pCost">Buying price (R)</label><input id="pCost" type="number" min="0" step="0.01" placeholder="0.00"></div>
         <div class="field"><label for="pPrice">Selling price (R) *</label><input id="pPrice" type="number" min="0" step="0.01" required placeholder="0.00"></div>
         <div class="field"><label for="pStock">Opening stock quantity</label><input id="pStock" type="number" min="0" step="1" value="0"></div>
@@ -175,6 +177,7 @@
   </div>
 </div>
 <div class="toast" id="toast"></div>
+<div id="printArea"></div>
 
 <!-- Firebase compat SDK. Keep this version aligned with the other SaleNode pages. -->
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -216,7 +219,26 @@
     try{
       JsBarcode('#barcodeSvg',value,{format:'CODE128',width:2,height:60,fontSize:13,margin:8});
       $('barcodePreview').hidden=false;
+      updatePrintButton();
     }catch(e){} // characters Code 128 cannot encode
+  }
+  // One label for every unit in the quantity field.
+  function updatePrintButton(){
+    const n=Number($('pStock').value);
+    const ok=Number.isInteger(n)&&n>0;
+    $('printLabelsBtn').disabled=!ok;
+    $('printLabelsBtn').textContent=ok?`Print ${n} label${n===1?'':'s'}`:'Enter a quantity to print labels';
+  }
+  function printLabels(){
+    const n=Number($('pStock').value);
+    if(!Number.isInteger(n)||n<1)return;
+    if(n>1000){toast('Print up to 1000 labels at a time. Use the Barcodes page for smaller batches.');return}
+    const card=document.createElement('div');card.className='label-card';
+    const title=document.createElement('strong');title.textContent=$('pName').value.trim();
+    card.append($('barcodeSvg').cloneNode(true),title);
+    card.firstChild.removeAttribute('id');
+    $('printArea').replaceChildren(...Array.from({length:n},()=>card.cloneNode(true)));
+    window.print();
   }
   function closeModal(){stopScan?.();$('productModal').classList.remove('show');$('productForm').reset();editingId=null;$('pStock').value=0;$('pLowStock').value=5;}
   function stockState(p){
@@ -524,6 +546,8 @@
     showBarcode();
   });
   $('pBarcode').addEventListener('input',showBarcode);
+  $('pStock').addEventListener('input',updatePrintButton);
+  $('printLabelsBtn').addEventListener('click',printLabels);
   // USB scanners press Enter after the code; that must not save the form early.
   $('pBarcode').addEventListener('keydown',e=>{if(e.key==='Enter')e.preventDefault();});
   $('addProductBtn').addEventListener('click',()=>openModal());
