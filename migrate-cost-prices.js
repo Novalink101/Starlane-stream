@@ -1,7 +1,8 @@
 // Moves costPrice from public `products` documents into `product_private`.
 // Preview (changes nothing):  node migrate-cost-prices.js
 // Migrate:                    node migrate-cost-prices.js --apply
-// Needs GOOGLE_APPLICATION_CREDENTIALS to point at a service account key.
+// Run once from Google Cloud Shell, signed in as a project owner (no key file needed).
+// Do not deploy this with the website.
 const fs = require('fs');
 const { initializeApp, applicationDefault } = require('firebase-admin/app');
 const { getFirestore, FieldValue } = require('firebase-admin/firestore');
