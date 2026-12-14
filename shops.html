@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#ffffff" />
+  <title>My Shops · SaleNode</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <style>
+    :root {
+      --orange:#FF6B00; --orange-soft:#FFF1E7; --ink:#141414;
+      --muted:#747985; --line:#E9EAF0; --canvas:#F4F5F8;
+      --white:#fff; --green:#168653; --shadow:0 14px 40px rgba(20,20,20,.055);
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--canvas);color:var(--ink);font-family:"DM Sans",sans-serif;min-height:100vh}
+    button,input{font:inherit}
+    button{cursor:pointer}
+    .topbar{height:76px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 clamp(20px,5vw,76px);position:sticky;top:0;z-index:5}
+    .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+    .brand-mark{width:31px;height:36px;display:block}
+    .brand-name{font:800 22px "Manrope",sans-serif;letter-spacing:-1.1px}
+    .brand-name span{color:var(--orange)}
+    .top-right{display:flex;align-items:center;gap:14px}
+    .account-chip{display:flex;align-items:center;gap:10px;padding:7px 12px 7px 7px;border:1px solid var(--line);border-radius:999px;background:#fff;max-width:240px}
+    .avatar{width:32px;height:32px;border-radius:50%;background:var(--orange-soft);color:var(--orange);display:grid;place-items:center;font-weight:800;font-size:13px;flex:none}
+    .account-text{min-width:0}
+    .account-name{font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
+    .account-label{font-size:10px;color:var(--muted);margin-top:1px}
+    .icon-btn{width:38px;height:38px;border:1px solid var(--line);border-radius:12px;background:#fff;color:#5D626C}
+    main{width:min(1120px,calc(100% - 40px));margin:0 auto;padding:54px 0 72px}
+    .intro{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:30px}
+    .eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:1.8px;color:var(--orange);font-weight:800;margin-bottom:10px}
+    h1{font:800 clamp(30px,4vw,42px)/1.12 "Manrope",sans-serif;letter-spacing:-1.8px;margin:0}
+    .intro p{margin:10px 0 0;color:var(--muted);font-size:14px;line-height:1.6}
+    .primary-btn{border:0;background:var(--orange);color:#fff;padding:13px 18px;border-radius:12px;font-size:13px;font-weight:800;box-shadow:0 7px 16px rgba(255,107,0,.18);display:inline-flex;align-items:center;gap:9px;white-space:nowrap;transition:.18s}
+    .primary-btn:hover{background:#e95f00;transform:translateY(-1px)}
+    .section-row{display:flex;align-items:center;justify-content:space-between;margin:28px 0 14px}
+    .section-row h2{font:800 16px "Manrope",sans-serif;margin:0;letter-spacing:-.3px}
+    .count{font-size:12px;color:var(--muted)}
+    .shop-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px}
+    .shop-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 4px 16px rgba(20,20,20,.025);transition:.2s;display:flex;flex-direction:column;min-height:230px}
+    .shop-card:hover{border-color:#FFD0B2;box-shadow:var(--shadow);transform:translateY(-2px)}
+    .shop-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+    .shop-logo{width:48px;height:48px;border-radius:14px;background:#FFF1E7;color:var(--orange);display:grid;place-items:center;font:800 18px "Manrope",sans-serif;overflow:hidden;flex:none}
+    .shop-logo img{width:100%;height:100%;object-fit:cover}
+    .status{font-size:10px;font-weight:800;padding:6px 9px;border-radius:999px;background:#EAF7F0;color:var(--green);white-space:nowrap}
+    .status.inactive{background:#F0F1F4;color:#777D87}
+    .shop-name{font:800 17px "Manrope",sans-serif;letter-spacing:-.5px;margin:19px 0 5px;overflow-wrap:anywhere}
+    .shop-location{font-size:12px;color:var(--muted);display:flex;gap:7px;align-items:center;min-height:18px}
+    .shop-footer{margin-top:auto;padding-top:20px;display:flex;align-items:center;justify-content:space-between}
+    .shop-id{font-size:10px;color:#9A9EA7}
+    .manage-btn{border:0;background:#141414;color:#fff;border-radius:10px;padding:10px 13px;font-size:11px;font-weight:800}
+    .manage-btn:hover{background:var(--orange)}
+    .empty-state{grid-column:1/-1;background:#fff;border:1px dashed #D9DCE4;border-radius:18px;padding:48px 24px;text-align:center}
+    .empty-icon{width:58px;height:58px;border-radius:18px;background:var(--orange-soft);color:var(--orange);display:grid;place-items:center;font-size:22px;margin:0 auto 16px}
+    .empty-state h3{font:800 18px "Manrope",sans-serif;margin:0 0 7px}
+    .empty-state p{font-size:13px;color:var(--muted);margin:0 auto 18px;max-width:390px;line-height:1.6}
+    .loading{grid-column:1/-1;background:#fff;border:1px solid var(--line);border-radius:18px;padding:34px;text-align:center;color:var(--muted);font-size:13px}
+    .loading i{color:var(--orange);margin-right:8px}
+    .notice{margin-top:24px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;gap:11px;align-items:flex-start;color:#686E78;font-size:11px;line-height:1.55}
+    .notice i{color:var(--orange);margin-top:2px}
+    .modal-backdrop{position:fixed;inset:0;background:rgba(15,17,20,.48);display:none;align-items:center;justify-content:center;padding:18px;z-index:20}
+    .modal-backdrop.show{display:flex}
+    .modal{width:min(460px,100%);background:#fff;border-radius:20px;padding:26px;box-shadow:0 24px 80px rgba(0,0,0,.2)}
+    .modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+    .modal h2{font:800 21px "Manrope",sans-serif;margin:0;letter-spacing:-.7px}
+    .close-btn{border:0;background:#F2F3F6;width:34px;height:34px;border-radius:10px;color:#606570}
+    .modal-copy{font-size:12px;color:var(--muted);line-height:1.6;margin:0 0 20px}
+    .field{margin:14px 0}
+    .field label{display:block;font-size:11px;font-weight:800;margin-bottom:7px}
+    .field input{width:100%;height:46px;border:1px solid #E1E3E9;border-radius:11px;padding:0 13px;outline:none;font-size:13px}
+    .field input:focus{border-color:var(--orange);box-shadow:0 0 0 3px rgba(255,107,0,.1)}
+    .modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:22px}
+    .secondary-btn{border:1px solid var(--line);background:#fff;color:#454A53;padding:12px 16px;border-radius:11px;font-size:12px;font-weight:700}
+    .form-error{display:none;background:#FFF0F0;color:#B42318;border-radius:10px;padding:10px 12px;font-size:11px;line-height:1.5;margin-top:12px}
+    .toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#17191D;color:#fff;padding:12px 16px;border-radius:12px;font-size:12px;z-index:30;transition:.2s;max-width:calc(100% - 32px);text-align:center}
+    .toast.show{opacity:1;transform:translate(-50%,0)}
+    @media(max-width:850px){.shop-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:600px){
+      .topbar{height:66px;padding:0 18px}.brand-name{font-size:20px}.account-chip{padding:5px}.account-text{display:none}.icon-btn{width:35px;height:35px}
+      main{width:calc(100% - 32px);padding:36px 0 52px}.intro{display:block}.intro .primary-btn{margin-top:20px;width:100%;justify-content:center}
+      .shop-grid{grid-template-columns:1fr;gap:12px}.shop-card{min-height:210px}.notice{font-size:10px}
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="index.html" aria-label="SaleNode home">
+      <svg class="brand-mark" viewBox="0 0 100 113" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path fill="#141414" d="M55 0H100V30H68L30 68H0V31H24L55 0Z"/>
+        <path fill="#FF6B00" d="M70 45H100V82H75L44 113H0V84H31L70 45Z"/>
+      </svg>
+      <span class="brand-name">Sale<span>Node</span></span>
+    </a>
+    <div class="top-right">
+      <div class="account-chip">
+        <div class="avatar" id="userAvatar">SN</div>
+        <div class="account-text">
+          <div class="account-name" id="userName">Your account</div>
+          <div class="account-label">Personal account</div>
+        </div>
+      </div>
+      <button class="icon-btn" id="signOutBtn" title="Sign out" aria-label="Sign out"><i class="fa-solid fa-arrow-right-from-bracket"></i></button>
+    </div>
+  </header>
+
+  <main>
+    <section class="intro">
+      <div>
+        <div class="eyebrow">Your SaleNode workspace</div>
+        <h1>Which shop are you<br>working on today?</h1>
+        <p>Choose a shop to open its dashboard, manage stock and view sales.</p>
+      </div>
+      <button class="primary-btn" id="addShopBtn"><i class="fa-solid fa-plus"></i> Add a new shop</button>
+    </section>
+
+    <div class="section-row">
+      <h2>Your shops</h2>
+      <span class="count" id="shopCount">Loading shops…</span>
+    </div>
+
+    <section class="shop-grid" id="shopGrid" aria-live="polite">
+      <div class="loading"><i class="fa-solid fa-circle-notch fa-spin"></i>Loading your shops…</div>
+    </section>
+
+    <div class="notice">
+      <i class="fa-solid fa-shield-halved"></i>
+      <div><strong>Your shops stay separate.</strong> Each shop has its own products, stock, sales, staff access and buyer storefront. Selecting a shop opens that shop's workspace.</div>
+    </div>
+  </main>
+
+  <div class="modal-backdrop" id="shopModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="modalTitle">Add a new shop</h2>
+        <button class="close-btn" id="closeModal" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <p class="modal-copy">Create a shop workspace. You can add its logo, products and branding later from its settings.</p>
+      <form id="shopForm">
+        <div class="field">
+          <label for="shopName">Shop or business name</label>
+          <input id="shopName" name="shopName" maxlength="80" placeholder="e.g. Corner Market" required>
+        </div>
+        <div class="field">
+          <label for="shopLocation">Location <span style="font-weight:400;color:#8B9099">(optional)</span></label>
+          <input id="shopLocation" name="shopLocation" maxlength="120" placeholder="e.g. Soweto, Johannesburg">
+        </div>
+        <div class="form-error" id="formError"></div>
+        <div class="modal-actions">
+          <button type="button" class="secondary-btn" id="cancelModal">Cancel</button>
+          <button type="submit" class="primary-btn" id="createShopBtn">Create shop</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script>
+    // Reuses the Firebase project already connected to the previous SaleNode pages.
+    var firebaseConfig = {
+      apiKey: "AIzaSyAxki2vcYmVeZav7N1WybofdvN3n6Aa0rk",
+      authDomain: "starlane-stream.firebaseapp.com",
+      projectId: "starlane-stream",
+      storageBucket: "starlane-stream.firebasestorage.app",
+      messagingSenderId: "115625325145",
+      appId: "1:115625325145:web:b14025df503bbe2b7d7748"
+    };
+
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    var auth = firebase.auth();
+    var db = firebase.firestore();
+    var currentUser = null;
+    var shopDocs = [];
+
+    var shopGrid = document.getElementById('shopGrid');
+    var shopCount = document.getElementById('shopCount');
+    var shopModal = document.getElementById('shopModal');
+    var shopForm = document.getElementById('shopForm');
+    var formError = document.getElementById('formError');
+    var createShopBtn = document.getElementById('createShopBtn');
+
+    function escapeHtml(value) {
+      return String(value == null ? '' : value).replace(/[&<>"']/g, function(char) {
+        return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[char];
+      });
+    }
+    function initials(name) {
+      return String(name || 'SaleNode').trim().split(/\s+/).slice(0,2).map(function(part){return part.charAt(0);}).join('').toUpperCase() || 'SN';
+    }
+    function showToast(message) {
+      var toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.add('show');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(function(){toast.classList.remove('show');}, 3000);
+    }
+    function showError(message) {
+      formError.textContent = message;
+      formError.style.display = 'block';
+    }
+    function openModal() {
+      formError.style.display = 'none';
+      shopForm.reset();
+      shopModal.classList.add('show');
+      setTimeout(function(){document.getElementById('shopName').focus();}, 50);
+    }
+    function closeModal() { shopModal.classList.remove('show'); }
+
+    function renderShops() {
+      shopCount.textContent = shopDocs.length + (shopDocs.length === 1 ? ' shop' : ' shops');
+      if (!shopDocs.length) {
+        shopGrid.innerHTML = '<div class="empty-state"><div class="empty-icon"><i class="fa-solid fa-store"></i></div><h3>Your workspace starts here</h3><p>You do not have a shop connected to this account yet. Create your first shop to start setting up SaleNode.</p><button class="primary-btn" id="addFirstShopBtn"><i class="fa-solid fa-plus"></i> Create your first shop</button></div>';
+        document.getElementById('addFirstShopBtn').addEventListener('click', openModal);
+        return;
+      }
+      shopGrid.innerHTML = shopDocs.map(function(doc) {
+        var shop = doc.data;
+        var name = shop.name || shop.businessName || 'Untitled shop';
+        var location = shop.location || shop.address || '';
+        var status = String(shop.status || 'active').toLowerCase();
+        var active = status === 'active';
+        var logo = shop.logoUrl || shop.logo || '';
+        var logoMarkup = logo ? '<img src="' + escapeHtml(logo) + '" alt="">' : escapeHtml(initials(name));
+        return '<article class="shop-card">' +
+          '<div class="shop-top"><div class="shop-logo">' + logoMarkup + '</div><span class="status ' + (active ? '' : 'inactive') + '">' + (active ? 'Active' : escapeHtml(status.charAt(0).toUpperCase()+status.slice(1))) + '</span></div>' +
+          '<h3 class="shop-name">' + escapeHtml(name) + '</h3>' +
+          '<div class="shop-location">' + (location ? '<i class="fa-solid fa-location-dot"></i>' + escapeHtml(location) : '<i class="fa-regular fa-building"></i> Location not added') + '</div>' +
+          '<div class="shop-footer"><span class="shop-id">SHOP · ' + escapeHtml(doc.id.slice(0,8).toUpperCase()) + '</span><button class="manage-btn" data-shop-id="' + escapeHtml(doc.id) + '">Manage shop <i class="fa-solid fa-arrow-right"></i></button></div>' +
+          '</article>';
+      }).join('');
+      shopGrid.querySelectorAll('[data-shop-id]').forEach(function(button) {
+        button.addEventListener('click', function() { selectShop(button.getAttribute('data-shop-id')); });
+      });
+    }
+
+    function loadShops(user) {
+      shopGrid.innerHTML = '<div class="loading"><i class="fa-solid fa-circle-notch fa-spin"></i>Loading your shops…</div>';
+      // Shop documents are stored in "shops" and linked to the signed-in owner by ownerId.
+      db.collection('shops').where('ownerId', '==', user.uid).get()
+        .then(function(snapshot) {
+          shopDocs = snapshot.docs.map(function(doc){return {id:doc.id,data:doc.data()};});
+          shopDocs.sort(function(a,b) {
+            var aTime = a.data.createdAt && a.data.createdAt.toMillis ? a.data.createdAt.toMillis() : 0;
+            var bTime = b.data.createdAt && b.data.createdAt.toMillis ? b.data.createdAt.toMillis() : 0;
+            return bTime-aTime;
+          });
+          renderShops();
+        })
+        .catch(function(error) {
+          console.error('Could not load shops:', error);
+          shopCount.textContent = 'Unable to load';
+          shopGrid.innerHTML = '<div class="empty-state"><div class="empty-icon"><i class="fa-solid fa-triangle-exclamation"></i></div><h3>We could not load your shops</h3><p>Check your connection and Firestore access rules, then try again. Your sign-in is still active.</p><button class="secondary-btn" id="retryLoad">Try again</button></div>';
+          document.getElementById('retryLoad').addEventListener('click', function(){loadShops(user);});
+        });
+    }
+
+    function selectShop(shopId) {
+      var selected = shopDocs.find(function(shop){return shop.id === shopId;});
+      if (!selected) { showToast('That shop could not be found. Refresh and try again.'); return; }
+      if (String(selected.data.status || 'active').toLowerCase() !== 'active') {
+        showToast('This shop is currently inactive.');
+        return;
+      }
+      // Keep the selected shop available to the dashboard and pass its ID in the URL.
+      try { sessionStorage.setItem('salenode_selected_shop_id', shopId); } catch(e) {}
+      window.location.href = 'dashboard.html?shopId=' + encodeURIComponent(shopId);
+    }
+
+    document.getElementById('addShopBtn').addEventListener('click', openModal);
+    document.getElementById('closeModal').addEventListener('click', closeModal);
+    document.getElementById('cancelModal').addEventListener('click', closeModal);
+    shopModal.addEventListener('click', function(event){if(event.target === shopModal) closeModal();});
+    document.addEventListener('keydown', function(event){if(event.key === 'Escape') closeModal();});
+    document.getElementById('signOutBtn').addEventListener('click', function() {
+      auth.signOut().then(function(){window.location.href='login.html';}).catch(function(){showToast('Could not sign out. Please try again.');});
+    });
+
+    shopForm.addEventListener('submit', function(event) {
+      event.preventDefault();
+      if (!currentUser) return;
+      var name = document.getElementById('shopName').value.trim();
+      var location = document.getElementById('shopLocation').value.trim();
+      if (!name) { showError('Enter a name for your shop.'); return; }
+      createShopBtn.disabled = true;
+      createShopBtn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Creating…';
+      var now = firebase.firestore.FieldValue.serverTimestamp();
+      db.collection('shops').add({
+        name: name,
+        location: location,
+        ownerId: currentUser.uid,
+        ownerEmail: currentUser.email || '',
+        status: 'active',
+        createdAt: now,
+        updatedAt: now
+      }).then(function(docRef) {
+        closeModal();
+        showToast('Shop created. Opening your workspace…');
+        window.location.href = 'dashboard.html?shopId=' + encodeURIComponent(docRef.id);
+      }).catch(function(error) {
+        console.error('Shop creation failed:', error);
+        showError(error.code === 'permission-denied'
+          ? 'SaleNode could not create this shop because your Firestore security rules do not allow it yet.'
+          : 'The shop could not be created. Please check your connection and try again.');
+      }).finally(function() {
+        createShopBtn.disabled = false;
+        createShopBtn.innerHTML = 'Create shop';
+      });
+    });
+
+    auth.onAuthStateChanged(function(user) {
+      if (!user) {
+        window.location.replace('login.html?redirect=' + encodeURIComponent('shops.html'));
+        return;
+      }
+      currentUser = user;
+      var displayName = user.displayName || (user.email ? user.email.split('@')[0] : 'Your account');
+      document.getElementById('userName').textContent = displayName;
+      document.getElementById('userAvatar').textContent = initials(displayName);
+      loadShops(user);
+    });
+  </script>
+</body>
+</html>
