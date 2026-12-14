@@ -23,6 +23,8 @@
       --muted: #777D87;
       --line: #E6E8EC;
       --soft-orange: #FFF1E7;
+      --danger: #E5484D;
+      --ok: #16A34A;
       --font: 'DM Sans', sans-serif;
       --display: 'Manrope', sans-serif;
     }
@@ -100,6 +102,36 @@
     .field input { width: 100%; height: 52px; padding: 0 15px; border: 1px solid var(--line); border-radius: 10px; outline: none; background: #fff; color: var(--ink); font-size: 14px; transition: border-color .2s, box-shadow .2s; }
     .field input::placeholder { color: #A8ADB5; }
     .field input:focus { border-color: var(--orange); box-shadow: 0 0 0 4px rgba(255,107,0,.11); }
+
+    /* Password field: show / hide toggle */
+    .pw-wrap { position: relative; }
+    .pw-wrap input { padding-right: 52px; }
+    .pw-toggle { position: absolute; top: 50%; right: 6px; transform: translateY(-50%); width: 40px; height: 40px; display: grid; place-items: center; border: 0; border-radius: 8px; background: transparent; color: #8A9099; cursor: pointer; transition: color .2s, background .2s; }
+    .pw-toggle:hover { color: var(--orange-dark); background: var(--soft-orange); }
+    .pw-toggle:focus-visible { outline: 2px solid var(--orange); outline-offset: 1px; }
+    .pw-toggle svg { width: 20px; height: 20px; }
+    .pw-toggle .eye-off { display: none; }
+    .pw-toggle[aria-pressed="true"] .eye { display: none; }
+    .pw-toggle[aria-pressed="true"] .eye-off { display: block; }
+
+    /* Wrong password: shake + red state */
+    .field.error input { border-color: var(--danger); box-shadow: 0 0 0 4px rgba(229,72,77,.12); }
+    .shake { animation: shake .5s cubic-bezier(.36,.07,.19,.97) both; }
+    @keyframes shake {
+      10%, 90% { transform: translateX(-2px); }
+      20%, 80% { transform: translateX(4px); }
+      30%, 50%, 70% { transform: translateX(-8px); }
+      40%, 60% { transform: translateX(8px); }
+    }
+
+    /* Password rules checklist (create account) */
+    .rules { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 7px; }
+    .rules li { display: flex; align-items: center; gap: 9px; color: #8A9099; font-size: 12px; font-weight: 600; transition: color .2s; }
+    .rules li::before { content: ''; width: 16px; height: 16px; flex: 0 0 auto; border-radius: 50%; border: 1.5px solid #CBD0D6; background: #fff center / 10px no-repeat; transition: .2s; }
+    .rules li.ok { color: var(--ok); }
+    .rules li.ok::before { border-color: var(--ok); background-color: var(--ok); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7'/%3E%3C/svg%3E"); }
+    .field.has-rules { margin-bottom: 22px; }
+
     .forgot-row { display: flex; justify-content: flex-end; margin: -3px 0 21px; }
     .text-action { padding: 0; border: 0; background: none; color: #6D737D; font-size: 12px; font-weight: 700; cursor: pointer; }
     .text-action:hover { color: var(--orange-dark); }
@@ -189,9 +221,20 @@
             <label for="email-input">Email address</label>
             <input type="email" id="email-input" name="email" placeholder="you@example.com" autocomplete="email" required />
           </div>
-          <div class="field">
+          <div class="field" id="pw-field">
             <label for="pw-input">Password</label>
-            <input type="password" id="pw-input" name="password" placeholder="Enter your password" autocomplete="current-password" required minlength="6" />
+            <div class="pw-wrap" id="pw-wrap">
+              <input type="password" id="pw-input" name="password" placeholder="Enter your password" autocomplete="current-password" required aria-describedby="pw-rules" />
+              <button type="button" class="pw-toggle" id="pw-toggle" aria-label="Show password" aria-pressed="false">
+                <svg class="eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>
+                <svg class="eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.9 10.9 0 0112 19C5 19 1 12 1 12a18.5 18.5 0 015.06-5.94"/><path d="M9.9 4.24A10.9 10.9 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19"/><path d="M14.12 14.12a3 3 0 11-4.24-4.24"/><path d="M1 1l22 22"/></svg>
+              </button>
+            </div>
+            <ul class="rules hidden" id="pw-rules" aria-live="polite">
+              <li data-rule="len">At least 8 characters</li>
+              <li data-rule="num">At least 2 numbers</li>
+              <li data-rule="sym">At least 1 symbol (for example ! @ # $ %)</li>
+            </ul>
           </div>
           <div class="forgot-row" id="forgot-row">
             <button type="button" class="text-action" id="forgot-link">Forgot password?</button>
@@ -229,6 +272,12 @@
     var params = new URLSearchParams(window.location.search);
     var redirectUrl = params.get('redirect') || 'index.html';
 
+    // Plan chosen on the landing page pricing section (kept for the account/subscription step).
+    var PLAN_NAMES = { starter: 'Starter', growth: 'Growth', professional: 'Professional' };
+    var plan = (params.get('plan') || '').toLowerCase();
+    if (!PLAN_NAMES[plan]) plan = '';
+    if (plan) { try { localStorage.setItem('salenode_selected_plan', plan); } catch (e) {} }
+
     // Keep redirects on this site; accept relative paths and same-origin URLs only.
     try {
       var target = new URL(redirectUrl, window.location.href);
@@ -249,6 +298,10 @@
     var form = document.getElementById('auth-form');
     var emailInput = document.getElementById('email-input');
     var passwordInput = document.getElementById('pw-input');
+    var pwField = document.getElementById('pw-field');
+    var pwWrap = document.getElementById('pw-wrap');
+    var pwToggle = document.getElementById('pw-toggle');
+    var pwRules = document.getElementById('pw-rules');
     var toastEl = document.getElementById('toast');
     var toastTimer;
 
@@ -267,9 +320,53 @@
       submitBtn.innerHTML = busy ? '<span class="spinner" aria-hidden="true"></span>' : label;
     }
 
+    // ----- Show / hide password -----
+    function setPasswordVisible(visible) {
+      passwordInput.type = visible ? 'text' : 'password';
+      pwToggle.setAttribute('aria-pressed', String(visible));
+      pwToggle.setAttribute('aria-label', visible ? 'Hide password' : 'Show password');
+    }
+    pwToggle.addEventListener('click', function () {
+      var visible = passwordInput.type === 'password';
+      setPasswordVisible(visible);
+      passwordInput.focus();
+    });
+
+    // ----- Shake + error state on the password field -----
+    function shakePassword() {
+      pwField.classList.add('error');
+      pwWrap.classList.remove('shake');
+      void pwWrap.offsetWidth; // restart the animation if it is already running
+      pwWrap.classList.add('shake');
+    }
+    pwWrap.addEventListener('animationend', function () { pwWrap.classList.remove('shake'); });
+    function clearPasswordError() { pwField.classList.remove('error'); }
+
+    // ----- Password rules (create account): 8+ characters, 2+ numbers, 1+ symbol -----
+    function checkPassword(pw) {
+      return {
+        len: pw.length >= 8,
+        num: (pw.match(/[0-9]/g) || []).length >= 2,
+        sym: /[^A-Za-z0-9\s]/.test(pw)
+      };
+    }
+    function renderRules() {
+      var result = checkPassword(passwordInput.value);
+      Array.prototype.forEach.call(pwRules.children, function (li) {
+        li.classList.toggle('ok', !!result[li.getAttribute('data-rule')]);
+      });
+      return result.len && result.num && result.sym;
+    }
+    passwordInput.addEventListener('input', function () {
+      clearPasswordError();
+      if (isSignup) renderRules();
+    });
+
     function setMode(signup) {
       isSignup = signup;
       form.reset();
+      clearPasswordError();
+      setPasswordVisible(false);
       tabLogin.classList.toggle('active', !signup);
       tabSignup.classList.toggle('active', signup);
       tabLogin.setAttribute('aria-selected', String(!signup));
@@ -277,16 +374,23 @@
       nameGroup.classList.toggle('hidden', !signup);
       nameInput.required = signup;
       forgotRow.classList.toggle('hidden', signup);
+      pwRules.classList.toggle('hidden', !signup);
+      pwField.classList.toggle('has-rules', signup);
       passwordInput.autocomplete = signup ? 'new-password' : 'current-password';
+      passwordInput.placeholder = signup ? 'Create a password' : 'Enter your password';
       titleEl.textContent = signup ? 'Create your account' : 'Welcome back';
       subEl.textContent = signup
-        ? 'Set up your SaleNode account to get started.'
+        ? (plan ? 'Set up your SaleNode account to get started with the ' + PLAN_NAMES[plan] + ' plan.' : 'Set up your SaleNode account to get started.')
         : 'Sign in to continue to your SaleNode account.';
+      if (signup) renderRules();
       setBusy(false, signup ? 'Create Account' : 'Sign In');
     }
 
     tabLogin.addEventListener('click', function () { setMode(false); });
     tabSignup.addEventListener('click', function () { setMode(true); });
+
+    // Firebase returns different codes for a wrong password depending on SDK / project settings.
+    var BAD_CREDENTIAL_CODES = ['auth/wrong-password', 'auth/invalid-credential', 'auth/invalid-login-credentials', 'auth/user-not-found'];
 
     form.addEventListener('submit', function (event) {
       event.preventDefault();
@@ -296,10 +400,13 @@
 
       if (!email || !password || (isSignup && !fullName)) {
         showToast('Please complete all required fields.');
+        if (!password) shakePassword();
         return;
       }
-      if (isSignup && password.length < 6) {
-        showToast('Your password must be at least 6 characters.');
+      if (isSignup && !renderRules()) {
+        shakePassword();
+        showToast('Your password needs at least 8 characters, 2 numbers and 1 symbol.');
+        passwordInput.focus();
         return;
       }
 
@@ -314,7 +421,8 @@
             window.location.replace(redirectUrl);
           })
           .catch(function (error) {
-            showToast(error.message || 'We could not create your account.');
+            if (error && error.code === 'auth/weak-password') shakePassword();
+            showToast((error && error.message) || 'We could not create your account.');
             setBusy(false, 'Create Account');
           });
       } else {
@@ -324,7 +432,21 @@
             window.location.replace(redirectUrl);
           })
           .catch(function (error) {
-            showToast(error.message || 'We could not sign you in.');
+            var code = (error && error.code) || '';
+            if (BAD_CREDENTIAL_CODES.indexOf(code) !== -1) {
+              shakePassword();
+              showToast('Incorrect email or password. Please try again.');
+              passwordInput.value = '';
+              setBusy(false, 'Sign In');
+              passwordInput.focus();
+              return;
+            }
+            if (code === 'auth/too-many-requests') {
+              shakePassword();
+              showToast('Too many attempts. Please wait a moment or reset your password.');
+            } else {
+              showToast((error && error.message) || 'We could not sign you in.');
+            }
             setBusy(false, 'Sign In');
           });
       }
@@ -364,7 +486,8 @@
         .then(function () { forgotLink.disabled = false; });
     });
 
-    if (params.get('tab') === 'signup') setMode(true);
+    // Open on Create Account for ?tab=signup (existing) and ?mode=signup (landing page links).
+    if (params.get('tab') === 'signup' || params.get('mode') === 'signup') setMode(true);
 
     // Wait for Firebase to restore its session before deciding whether to redirect.
     auth.onAuthStateChanged(function (user) {
