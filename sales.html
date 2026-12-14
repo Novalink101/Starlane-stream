@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#ffffff">
+<title>SaleNode — Sales Management</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--orange:#ff6b00;--soft:#fff1e7;--ink:#17202b;--muted:#77818d;--line:#e9edf1;--bg:#f6f7f9;--green:#168653;--red:#d94b4b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:"DM Sans",sans-serif;font-size:14px}button,input,select{font:inherit}button{cursor:pointer}
+.shell{min-height:100vh;display:grid;grid-template-columns:238px minmax(0,1fr)}.sidebar{background:#fff;border-right:1px solid var(--line);padding:24px 16px;display:flex;flex-direction:column;gap:28px}
+.brand{display:flex;align-items:center;gap:10px;padding:0 10px;font-size:21px;font-weight:800;letter-spacing:-.8px}.brand-mark{width:30px;height:30px;border-radius:9px;background:var(--orange);display:grid;place-items:center;color:#fff;font-weight:800}
+.shop-switch{margin:0 4px;padding:11px;border:1px solid var(--line);border-radius:12px;display:flex;align-items:center;gap:10px}.shop-avatar{width:34px;height:34px;border-radius:10px;background:#fff0e5;color:var(--orange);display:grid;place-items:center;font-weight:800}.shop-meta{min-width:0;flex:1}.shop-meta b{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.shop-meta span{font-size:11px;color:var(--muted)}
+.nav-label{padding:0 12px;color:#a0a8b1;font-size:10px;font-weight:800;letter-spacing:1.2px;margin-bottom:8px}.nav{display:grid;gap:4px}.nav a{color:#69737f;text-decoration:none;padding:11px 12px;border-radius:9px;display:flex;align-items:center;gap:12px;font-weight:600;font-size:13px}.nav a.active{background:var(--soft);color:var(--orange)}.nav a:hover{background:#f7f8fa}.nav-icon{width:18px;text-align:center;font-size:16px}.side-bottom{margin-top:auto;padding:12px;color:#9aa2ab;font-size:11px;line-height:1.6}
+.main{min-width:0}.topbar{height:72px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 30px;position:sticky;top:0;z-index:5}.crumb{font-size:13px;color:var(--muted)}.crumb b{color:var(--ink)}.top-actions{display:flex;align-items:center;gap:12px}.status{display:flex;align-items:center;gap:7px;color:var(--green);font-size:12px;font-weight:700}.dot{width:7px;height:7px;border-radius:50%;background:#20b875}.avatar{width:34px;height:34px;border-radius:50%;background:#202b38;color:#fff;display:grid;place-items:center;font-weight:700}
+.content{padding:26px 30px 40px;max-width:1600px;margin:auto}.page-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:22px;gap:15px}.page-head h1{font-size:25px;letter-spacing:-.8px;margin:0 0 5px}.page-head p{margin:0;color:var(--muted);font-size:13px}.head-actions{display:flex;gap:9px}.btn{border:1px solid var(--line);background:#fff;border-radius:9px;padding:10px 13px;font-weight:700;font-size:12px;color:#596471}.btn.primary{background:var(--orange);border-color:var(--orange);color:#fff}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:18px}.metric{background:#fff;border:1px solid var(--line);border-radius:13px;padding:16px}.metric-top{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:11px;font-weight:700}.metric-icon{width:30px;height:30px;border-radius:9px;background:var(--soft);display:grid;place-items:center;color:var(--orange);font-size:15px}.metric-value{font-size:23px;font-weight:800;letter-spacing:-.7px;margin:12px 0 3px}.metric-note{font-size:10px;color:#9aa2ab}
+.panel{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}.panel-head{padding:17px 18px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);gap:12px}.panel-head h2{font-size:15px;margin:0}.filters{padding:14px 18px;display:flex;gap:9px;flex-wrap:wrap;border-bottom:1px solid var(--line)}.filters input,.filters select{height:38px;border:1px solid var(--line);border-radius:8px;padding:0 11px;background:#fff;color:#5f6a76;font-size:12px;outline:none}.filters input{min-width:210px;flex:1}.filters input:focus,.filters select:focus{border-color:#ffad75}
+.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:760px}th{text-align:left;background:#fafbfc;color:#9aa2ab;font-size:10px;letter-spacing:.7px;text-transform:uppercase;padding:12px 18px;font-weight:800}td{padding:14px 18px;border-top:1px solid #f0f2f4;font-size:12px;color:#58636f}td b{color:var(--ink)}.sale-id{font-weight:800;color:var(--ink)}.subtext{display:block;color:#a0a8b1;font-size:10px;margin-top:4px}.amount{font-weight:800;color:var(--ink)}.status-pill{display:inline-flex;align-items:center;padding:5px 8px;border-radius:20px;font-size:10px;font-weight:800;background:#eaf7f0;color:var(--green)}.status-pill.refunded{background:#fff0ef;color:var(--red)}.status-pill.pending{background:#fff6e7;color:#a86b00}.view-btn{border:1px solid var(--line);background:#fff;border-radius:7px;padding:6px 9px;font-size:11px;font-weight:700;color:#68727e}.empty{padding:48px 20px;text-align:center;color:#9aa2ab}.table-foot{padding:13px 18px;display:flex;justify-content:space-between;align-items:center;color:#9aa2ab;font-size:11px;border-top:1px solid var(--line)}
+.overlay{position:fixed;inset:0;background:#17202b66;z-index:10;display:none;align-items:center;justify-content:center;padding:18px}.overlay.show{display:flex}.modal{background:#fff;border-radius:15px;width:min(560px,100%);max-height:90vh;overflow:auto;box-shadow:0 20px 70px #0002}.modal-head{padding:18px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}.modal-head h3{margin:0;font-size:16px}.close{border:0;background:#f2f4f6;border-radius:8px;width:30px;height:30px;font-size:18px}.modal-body{padding:20px}.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px}.detail-label{font-size:10px;color:#9aa2ab;text-transform:uppercase;font-weight:800;letter-spacing:.6px}.detail-value{font-size:13px;font-weight:700;margin-top:5px}.detail-items{width:100%;border-collapse:collapse}.detail-items td{padding:10px 0;border-bottom:1px solid #f0f2f4}.modal-total{display:flex;justify-content:space-between;font-size:17px;font-weight:800;padding-top:14px}.modal-actions{display:flex;gap:8px;margin-top:18px}.modal-actions button{flex:1}.toast{position:fixed;right:22px;bottom:22px;background:#17202b;color:#fff;padding:13px 17px;border-radius:10px;box-shadow:0 10px 30px #0002;z-index:20;display:none;max-width:340px}.toast.show{display:block}
+@media(max-width:1050px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:800px){.shell{grid-template-columns:1fr}.sidebar{display:none}.topbar{height:60px;padding:0 17px}.content{padding:20px 14px 30px}.page-head h1{font-size:22px}.head-actions .btn{padding:9px}.metrics{gap:9px}.metric{padding:13px}.metric-value{font-size:20px}}@media(max-width:420px){.metrics{grid-template-columns:1fr 1fr}.head-actions{flex-direction:column}}
+</style></head>
+<body>
+<div class="shell">
+<aside class="sidebar"><div class="brand"><span class="brand-mark">S</span> SaleNode</div>
+<div class="shop-switch"><div class="shop-avatar">S</div><div class="shop-meta"><b id="shopName">Your store</b><span>Store workspace</span></div><span>⌄</span></div>
+<div><div class="nav-label">WORKSPACE</div><nav class="nav">
+<a href="dashboard.html"><span class="nav-icon">⌂</span>Dashboard</a><a href="products.html"><span class="nav-icon">▦</span>Products</a><a href="inventory.html"><span class="nav-icon">▤</span>Inventory</a><a href="barcode.html"><span class="nav-icon">▥</span>Barcodes</a><a href="pos.html"><span class="nav-icon">▣</span>Point of Sale</a><a class="active" href="sales.html"><span class="nav-icon">↗</span>Sales</a><a href="customers.html"><span class="nav-icon">♙</span>Customers</a></nav></div>
+<div><div class="nav-label">STORE</div><nav class="nav"><a href="storefront.html"><span class="nav-icon">◫</span>Online store</a><a href="settings.html"><span class="nav-icon">⚙</span>Settings</a></nav></div>
+<div class="side-bottom">SaleNode Sales<br>Every transaction, in one place.</div></aside>
+<main class="main"><header class="topbar"><div class="crumb">Workspace <span style="color:#c5cbd1">/</span> <b>Sales</b></div><div class="top-actions"><div class="status"><span class="dot"></span><span id="connection">Demo mode</span></div><div class="avatar">S</div></div></header>
+<div class="content">
+<div class="page-head"><div><h1>Sales</h1><p>Track transactions, monitor revenue and review every order.</p></div><div class="head-actions"><button class="btn" id="refreshBtn">↻ Refresh</button><button class="btn primary" id="exportBtn">↓ Export CSV</button></div></div>
+<div class="metrics">
+<div class="metric"><div class="metric-top">TOTAL REVENUE <span class="metric-icon">R</span></div><div class="metric-value" id="revenue">R0.00</div><div class="metric-note" id="revenueNote">For selected period</div></div>
+<div class="metric"><div class="metric-top">COMPLETED SALES <span class="metric-icon">↗</span></div><div class="metric-value" id="saleCount">0</div><div class="metric-note">Successful transactions</div></div>
+<div class="metric"><div class="metric-top">AVERAGE ORDER <span class="metric-icon">◫</span></div><div class="metric-value" id="average">R0.00</div><div class="metric-note">Revenue per completed sale</div></div>
+<div class="metric"><div class="metric-top">REFUNDS <span class="metric-icon">↶</span></div><div class="metric-value" id="refunds">R0.00</div><div class="metric-note" id="refundCount">0 refunded sales</div></div>
+</div>
+<section class="panel"><div class="panel-head"><h2>Transaction history</h2><span id="resultCount" style="font-size:11px;color:#9aa2ab">0 transactions</span></div>
+<div class="filters"><input id="search" placeholder="Search sale ID or customer..."><select id="period"><option value="today">Today</option><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="all">All time</option></select><select id="method"><option value="all">All payment methods</option><option>Cash</option><option>Card</option><option>EFT</option></select><select id="status"><option value="all">All statuses</option><option value="completed">Completed</option><option value="refunded">Refunded</option><option value="pending">Pending</option></select></div>
+<div class="table-wrap"><table><thead><tr><th>Sale</th><th>Date & time</th><th>Customer</th><th>Payment</th><th>Status</th><th>Total</th><th></th></tr></thead><tbody id="salesRows"><tr><td colspan="7"><div class="empty">Loading transactions…</div></td></tr></tbody></table></div>
+<div class="table-foot"><span id="showing">Showing 0 transactions</span><span>Newest transactions first</span></div></section>
+</div></main></div>
+<div class="overlay" id="detailOverlay"><div class="modal"><div class="modal-head"><h3>Sale details</h3><button class="close" id="closeModal">×</button></div><div class="modal-body" id="detailBody"></div></div></div>
+<div class="toast" id="toast"></div>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script>
+// Use the same Firebase configuration as the rest of your SaleNode pages.
+const firebaseConfig={apiKey:"PASTE_EXISTING_FIREBASE_API_KEY",authDomain:"PASTE_EXISTING_AUTH_DOMAIN",projectId:"PASTE_EXISTING_PROJECT_ID",storageBucket:"PASTE_EXISTING_STORAGE_BUCKET",messagingSenderId:"PASTE_EXISTING_MESSAGING_SENDER_ID",appId:"PASTE_EXISTING_APP_ID"};
+let db=null,shopId=null,allSales=[],filteredSales=[];
+const $=id=>document.getElementById(id),money=n=>"R"+Number(n||0).toFixed(2);
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function notify(s){$("toast").textContent=s;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),3000)}
+function asDate(v){if(!v)return null;if(v.toDate)return v.toDate();if(v.seconds)return new Date(v.seconds*1000);const d=new Date(v);return isNaN(d)?null:d}
+function saleDate(s){return asDate(s.createdAt||s.date||s.timestamp)}
+function statusOf(s){return String(s.status||"completed").toLowerCase()}
+function paymentOf(s){return s.paymentMethod||s.paymentType||"—"}
+function getPeriodStart(){const v=$("period").value;if(v==="all")return null;const d=new Date();d.setHours(0,0,0,0);if(v==="today")return d;d.setDate(d.getDate()-Number(v)+1);return d}
+function applyFilters(){
+ const q=$("search").value.trim().toLowerCase(),start=getPeriodStart(),method=$("method").value,status=$("status").value;
+ filteredSales=allSales.filter(s=>{const d=saleDate(s),id=String(s.id||"").toLowerCase(),customer=String(s.customerName||s.customer||"").toLowerCase();return(!q||id.includes(q)||customer.includes(q))&&(!start||(d&&d>=start))&&(method==="all"||paymentOf(s)===method)&&(status==="all"||statusOf(s)===status)});
+ filteredSales.sort((a,b)=>(saleDate(b)?.getTime()||0)-(saleDate(a)?.getTime()||0));render();
+}
+function render(){
+ const completed=filteredSales.filter(s=>statusOf(s)==="completed"),refunded=filteredSales.filter(s=>statusOf(s)==="refunded");
+ const revenue=completed.reduce((n,s)=>n+Number(s.total||0),0),refundTotal=refunded.reduce((n,s)=>n+Number(s.total||0),0);
+ $("revenue").textContent=money(revenue);$("saleCount").textContent=completed.length.toLocaleString();$("average").textContent=money(completed.length?revenue/completed.length:0);$("refunds").textContent=money(refundTotal);$("refundCount").textContent=refunded.length+" refunded sales";
+ $("resultCount").textContent=filteredSales.length+" transactions";$("showing").textContent="Showing "+filteredSales.length+" transactions";
+ $("salesRows").innerHTML=filteredSales.length?filteredSales.map(s=>{const d=saleDate(s),st=statusOf(s),date=d?d.toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"}):"—",time=d?d.toLocaleTimeString(undefined,{hour:"2-digit",minute:"2-digit"}):"";return `<tr><td><span class="sale-id">#${esc(String(s.id||"").slice(-8).toUpperCase())}</span><span class="subtext">${(s.items||[]).length} item types</span></td><td>${date}<span class="subtext">${time}</span></td><td><b>${esc(s.customerName||s.customer||"Walk-in customer")}</b></td><td>${esc(paymentOf(s))}</td><td><span class="status-pill ${st==="refunded"?"refunded":st==="pending"?"pending":""}">${esc(st.charAt(0).toUpperCase()+st.slice(1))}</span></td><td class="amount">${money(s.total)}</td><td><button class="view-btn" data-id="${esc(s.id)}">View</button></td></tr>`}).join(""):'<tr><td colspan="7"><div class="empty">No transactions match these filters.</div></td></tr>';
+ document.querySelectorAll(".view-btn").forEach(b=>b.onclick=()=>showDetails(b.dataset.id));
+}
+function showDetails(id){
+ const s=allSales.find(x=>x.id===id);if(!s)return;const d=saleDate(s),items=s.items||[];
+ const itemRows=items.map(i=>`<tr><td>${esc(i.name||"Item")} <span class="subtext">${Number(i.qty||1)} × ${money(i.unitPrice||i.price||0)}</span></td><td style="text-align:right;font-weight:700">${money(i.lineTotal??(Number(i.qty||1)*Number(i.unitPrice||i.price||0)))}</td></tr>`).join("");
+ $("detailBody").innerHTML=`<div class="detail-grid"><div><div class="detail-label">Sale reference</div><div class="detail-value">#${esc(id.slice(-8).toUpperCase())}</div></div><div><div class="detail-label">Status</div><div class="detail-value">${esc(statusOf(s))}</div></div><div><div class="detail-label">Date</div><div class="detail-value">${d?d.toLocaleString():"—"}</div></div><div><div class="detail-label">Customer</div><div class="detail-value">${esc(s.customerName||s.customer||"Walk-in customer")}</div></div><div><div class="detail-label">Payment method</div><div class="detail-value">${esc(paymentOf(s))}</div></div><div><div class="detail-label">Amount received</div><div class="detail-value">${money(s.amountReceived??s.total)}</div></div></div><div class="detail-label" style="margin-bottom:8px">Items purchased</div><table class="detail-items">${itemRows||'<tr><td>No item details saved.</td></tr>'}</table><div style="margin-top:12px"><div class="sum-line" style="display:flex;justify-content:space-between;padding:5px 0;color:#77818d;font-size:12px"><span>Subtotal</span><b>${money(s.subtotal??s.total)}</b></div><div style="display:flex;justify-content:space-between;padding:5px 0;color:#77818d;font-size:12px"><span>Discount</span><b>− ${money(s.discount)}</b></div><div style="display:flex;justify-content:space-between;padding:5px 0;color:#77818d;font-size:12px"><span>Tax</span><b>${money(s.tax)}</b></div><div class="modal-total"><span>Total</span><span>${money(s.total)}</span></div></div><div class="modal-actions"><button class="btn" id="printDetail">Print details</button></div>`;
+ $("detailOverlay").classList.add("show");$("printDetail").onclick=()=>window.print();
+}
+function exportCsv(){
+ const rows=[["Sale ID","Date","Customer","Payment method","Status","Subtotal","Discount","Tax","Total"],...filteredSales.map(s=>[s.id,saleDate(s)?.toISOString()||"",s.customerName||s.customer||"Walk-in customer",paymentOf(s),statusOf(s),s.subtotal??"",s.discount??"",s.tax??"",s.total??""])];
+ const csv=rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n"),blob=new Blob([csv],{type:"text/csv;charset=utf-8;"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="salenode-sales.csv";a.click();URL.revokeObjectURL(url);
+}
+const demoSales=[
+{id:"SN-20261214-A81F",customerName:"Walk-in customer",paymentMethod:"Cash",status:"completed",subtotal:367,discount:0,tax:0,total:367,amountReceived:400,createdAt:new Date(),items:[{name:"Classic T-Shirt",qty:1,unitPrice:189,lineTotal:189},{name:"Canvas Tote Bag",qty:1,unitPrice:129,lineTotal:129},{name:"Notebook",qty:1,unitPrice:49,lineTotal:49}]},
+{id:"SN-20261213-B92K",customerName:"Lerato M.",paymentMethod:"Card",status:"completed",subtotal:448,discount:0,tax:0,total:448,createdAt:new Date(Date.now()-86400000),items:[{name:"Wireless Earbuds",qty:1,unitPrice:349,lineTotal:349},{name:"Everyday Cap",qty:1,unitPrice:99,lineTotal:99}]},
+{id:"SN-20261211-C14P",customerName:"Thabo K.",paymentMethod:"EFT",status:"refunded",subtotal:129,discount:0,tax:0,total:129,createdAt:new Date(Date.now()-3*86400000),items:[{name:"Canvas Tote Bag",qty:1,unitPrice:129,lineTotal:129}]}
+];
+async function loadSales(){
+ if(!db||!shopId){allSales=demoSales;applyFilters();return}
+ $("connection").textContent="Loading…";
+ try{const snap=await db.collection("sales").where("shopId","==",shopId).get();allSales=snap.docs.map(d=>({id:d.id,...d.data()}));$("connection").textContent="Connected";applyFilters()}
+ catch(e){console.error(e);$("connection").textContent="Load error";notify("Could not load sales. Check Firestore rules and the sales collection.");}
+}
+function init(){
+ const configured=firebaseConfig.apiKey&&!firebaseConfig.apiKey.startsWith("PASTE_");
+ if(!configured){$("connection").textContent="Demo mode";loadSales();return}
+ try{if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);db=firebase.firestore();firebase.auth().onAuthStateChanged(async user=>{
+  if(!user){$("connection").textContent="Sign in required";notify("Sign in to view your store sales.");return}
+  const saved=sessionStorage.getItem("salenode_selected_shop_id");
+  if(saved){const doc=await db.collection("shops").doc(saved).get();if(doc.exists&&doc.data().ownerId===user.uid){shopId=saved;$("shopName").textContent=doc.data().name||"Your store";await loadSales();return}}
+  const shops=await db.collection("shops").where("ownerId","==",user.uid).limit(1).get();if(shops.empty){$("connection").textContent="No store found";return}
+  shopId=shops.docs[0].id;sessionStorage.setItem("salenode_selected_shop_id",shopId);$("shopName").textContent=shops.docs[0].data().name||"Your store";await loadSales();
+ })}catch(e){console.error(e);$("connection").textContent="Setup needed";notify("Firebase setup needs attention.");}
+}
+["search","period","method","status"].forEach(id=>$(id).addEventListener(id==="search"?"input":"change",applyFilters));
+$("refreshBtn").onclick=loadSales;$("exportBtn").onclick=exportCsv;$("closeModal").onclick=()=>$("detailOverlay").classList.remove("show");$("detailOverlay").onclick=e=>{if(e.target===$("detailOverlay"))$("detailOverlay").classList.remove("show")};
+init();
+</script></body></html>
