@@ -199,7 +199,7 @@
     editingId=doc ? doc.id : null;
     $('modalTitle').textContent=doc?'Edit product':'Add product';
     $('pName').value=doc?.name||''; $('pCategory').value=doc?.category||'';
-    $('pBarcode').value=doc?.barcode||doc?.sku||''; $('pCost').value=doc?.costPrice??'';
+    $('pBarcode').value=doc?.barcode||doc?.sku||''; $('pCost').value=doc?.privateCostPrice??'';
     $('pPrice').value=doc?.sellingPrice??''; $('pStock').value=doc?.stockQty??0;
     $('pLowStock').value=doc?.lowStockThreshold??5; $('pImage').value=doc?.imageUrl||'';
     $('pDescription').value=doc?.description||'';
@@ -246,6 +246,40 @@
       // First-version schema: top-level products collection, each document has shopId.
       const snap=await db.collection('products').where('shopId','==',currentShopId).get();
       productDocs=snap.docs.map(d=>({id:d.id,...d.data()}));
+      const privateResults = await Promise.all(
+        productDocs.map(async product => {
+          try {
+            const privateSnap = await db
+              .collection('product_private')
+              .doc(product.id)
+              .get();
+
+            return [
+              product.id,
+              privateSnap.exists ? privateSnap.data() : null
+            ];
+
+          } catch (error) {
+            console.warn('Private product data unavailable:', error);
+            return [product.id, null];
+          }
+        })
+      );
+
+      const privateById = new Map(privateResults);
+
+      productDocs = productDocs.map(product => {
+        const privateData = privateById.get(product.id);
+
+        const loaded = Boolean(privateData && privateData.shopId === currentShopId);
+
+        return {
+          ...product,
+          privateCostLoaded: loaded,
+          // Products not yet migrated still hold costPrice on the public document.
+          privateCostPrice: loaded ? privateData.costPrice : product.costPrice ?? ''
+        };
+      });
       productDocs.sort((a,b)=>String(a.name||'').localeCompare(String(b.name||'')));
       render();
     }catch(err){
@@ -254,34 +288,152 @@
       toast('Unable to load products.');
     }
   }
-  async function saveProduct(event){
+  async function saveProduct(event) {
     event.preventDefault();
-    if(!currentUser||!currentShopId)return;
-    const name=$('pName').value.trim(), price=Number($('pPrice').value);
-    if(!name||!Number.isFinite(price)||price<0){toast('Enter a product name and valid selling price.');return;}
-    const payload={
-      shopId:currentShopId, name, category:$('pCategory').value.trim(),
-      barcode:$('pBarcode').value.trim(), costPrice:$('pCost').value===''?null:Number($('pCost').value),
-      sellingPrice:price, stockQty:Math.max(0,Number($('pStock').value)||0),
-      lowStockThreshold:Math.max(0,Number($('pLowStock').value)||0),
-      imageUrl:$('pImage').value.trim(), description:$('pDescription').value.trim(),
-      active:true, updatedAt:firebase.firestore.FieldValue.serverTimestamp()
-    };
-    $('saveProductBtn').disabled=true;$('saveProductBtn').textContent='Saving…';
-    try{
-      if(editingId){
-        // Do not overwrite the original creation timestamp.
-        await db.collection('products').doc(editingId).update(payload);
-        toast('Product updated.');
-      }else{
-        payload.createdAt=firebase.firestore.FieldValue.serverTimestamp();
-        payload.createdBy=currentUser.uid;
-        await db.collection('products').add(payload);
-        toast('Product added.');
+
+    if (!currentUser || !currentShopId) {
+      toast('Please select a shop first.');
+      return;
+    }
+
+    const name = $('pName').value.trim();
+    const price = Number($('pPrice').value);
+
+    const costRaw = $('pCost').value.trim();
+    const cost = costRaw === '' ? null : Number(costRaw);
+
+    const stockRaw = $('pStock').value.trim();
+    const lowRaw = $('pLowStock').value.trim();
+
+    const stock = stockRaw === '' ? 0 : Number(stockRaw);
+    const lowStock = lowRaw === '' ? 0 : Number(lowRaw);
+
+    if (!name) {
+      toast('Enter a product name.');
+      return;
+    }
+
+    if (!Number.isFinite(price) || price < 0) {
+      toast('Enter a valid selling price.');
+      return;
+    }
+
+    if (cost !== null && (!Number.isFinite(cost) || cost < 0)) {
+      toast('Enter a valid buying price.');
+      return;
+    }
+
+    if (!Number.isInteger(stock) || stock < 0) {
+      toast('Stock must be a whole number.');
+      return;
+    }
+
+    if (!Number.isInteger(lowStock) || lowStock < 0) {
+      toast('Enter a valid low-stock level.');
+      return;
+    }
+
+    const imageUrl = $('pImage').value.trim();
+
+    if (imageUrl) {
+      try {
+        const url = new URL(imageUrl);
+        if (!['http:', 'https:'].includes(url.protocol)) {
+          throw new Error('Invalid URL');
+        }
+      } catch {
+        toast('Enter a valid image URL.');
+        return;
       }
-      closeModal();await loadProducts();
-    }catch(err){console.error(err);toast('Could not save product. Check Firestore permissions.');}
-    finally{$('saveProductBtn').disabled=false;$('saveProductBtn').textContent='Save product';}
+    }
+
+    const existing = editingId
+      ? productDocs.find(p => p.id === editingId)
+      : null;
+
+    if (editingId && (!existing || existing.shopId !== currentShopId)) {
+      toast('Product does not belong to this shop.');
+      return;
+    }
+
+    const payload = {
+      shopId: currentShopId,
+      name,
+      category: $('pCategory').value.trim(),
+      barcode: $('pBarcode').value.trim(),
+      sellingPrice: price,
+      stockQty: stock,
+      lowStockThreshold: lowStock,
+      imageUrl,
+      description: $('pDescription').value.trim(),
+      active: true,
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    };
+
+    const isEdit = Boolean(editingId); // closeModal() clears editingId
+
+    $('saveProductBtn').disabled = true;
+    $('saveProductBtn').textContent = 'Saving…';
+
+    try {
+      const batch = db.batch();
+
+      const productRef = editingId
+        ? db.collection('products').doc(editingId)
+        : db.collection('products').doc();
+
+      const privateRef = db.collection('product_private')
+        .doc(productRef.id);
+
+      const privatePayload = {
+        productId: productRef.id,
+        shopId: currentShopId,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      };
+
+      // A blank field must not overwrite a cost that could not be loaded.
+      if (cost !== null || !editingId || existing.privateCostLoaded) {
+        privatePayload.costPrice = cost;
+      }
+
+      if (editingId) {
+        batch.update(productRef, {
+          ...payload,
+          costPrice: firebase.firestore.FieldValue.delete()
+        });
+
+        batch.set(privateRef, privatePayload, { merge: true });
+
+      } else {
+        batch.set(productRef, {
+          ...payload,
+          createdBy: currentUser.uid,
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+
+        batch.set(privateRef, {
+          ...privatePayload,
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+      }
+
+      await batch.commit();
+
+      closeModal();
+
+      toast(isEdit ? 'Product updated.' : 'Product added.');
+
+      await loadProducts();
+
+    } catch (err) {
+      console.error(err);
+
+      toast('Could not save product. Check Firestore permissions.');
+
+    } finally {
+      $('saveProductBtn').disabled = false;
+      $('saveProductBtn').textContent = 'Save product';
+    }
   }
   async function archiveProduct(id){
     const product=productDocs.find(p=>p.id===id);if(!product)return;
