@@ -104,6 +104,7 @@
       <a href="dashboard.html"><span class="nav-icon">▦</span>Overview</a>
       <a class="active" href="products.html"><span class="nav-icon">▤</span>Products</a>
       <a href="inventory.html"><span class="nav-icon">▥</span>Inventory</a>
+      <a href="barcode.html"><span class="nav-icon">▥</span>Barcodes</a>
       <a href="pos.html"><span class="nav-icon">▣</span>Point of sale</a>
       <a href="sales.html"><span class="nav-icon">↗</span>Sales</a>
       <a href="storefront.html"><span class="nav-icon">◫</span>Storefront</a>
@@ -160,7 +161,7 @@
       <div class="form-grid">
         <div class="field full"><label for="pName">Product name *</label><input id="pName" required maxlength="120" placeholder="e.g. 500ml Still Water"></div>
         <div class="field"><label for="pCategory">Category</label><input id="pCategory" maxlength="60" placeholder="e.g. Drinks"></div>
-        <div class="field"><label for="pBarcode">Barcode / SKU</label><input id="pBarcode" maxlength="80" placeholder="Scan or enter code"></div>
+        <div class="field"><label for="pBarcode">Barcode / SKU</label><input id="pBarcode" maxlength="80" placeholder="Scan or enter code"><div class="actions"><button type="button" class="mini" id="scanCodeBtn">Scan with camera</button><button type="button" class="mini" id="makeCodeBtn">Generate code</button></div><span class="hint">Scan or type the barcode on the product, or generate one if it has none.</span></div>
         <div class="field"><label for="pCost">Buying price (R)</label><input id="pCost" type="number" min="0" step="0.01" placeholder="0.00"></div>
         <div class="field"><label for="pPrice">Selling price (R) *</label><input id="pPrice" type="number" min="0" step="0.01" required placeholder="0.00"></div>
         <div class="field"><label for="pStock">Opening stock quantity</label><input id="pStock" type="number" min="0" step="1" value="0"></div>
@@ -205,7 +206,7 @@
     $('pDescription').value=doc?.description||'';
     $('productModal').classList.add('show'); $('pName').focus();
   }
-  function closeModal(){$('productModal').classList.remove('show');$('productForm').reset();editingId=null;$('pStock').value=0;$('pLowStock').value=5;}
+  function closeModal(){stopScan?.();$('productModal').classList.remove('show');$('productForm').reset();editingId=null;$('pStock').value=0;$('pLowStock').value=5;}
   function stockState(p){
     const qty=Number(p.stockQty)||0, threshold=Number(p.lowStockThreshold??5);
     if(qty<=0)return ['out','Out of stock'];
@@ -347,6 +348,16 @@
       }
     }
 
+    const barcode = $('pBarcode').value.trim();
+    const current = productDocs.find(p => p.id === editingId);
+    const taken = barcode && barcode !== (current?.barcode || current?.sku) && productDocs.find(p =>
+      p.id !== editingId && p.active !== false && (p.barcode || p.sku) === barcode);
+
+    if (taken) {
+      toast(`That barcode is already used by "${taken.name}".`);
+      return;
+    }
+
     const existing = editingId
       ? productDocs.find(p => p.id === editingId)
       : null;
@@ -360,7 +371,7 @@
       shopId: currentShopId,
       name,
       category: $('pCategory').value.trim(),
-      barcode: $('pBarcode').value.trim(),
+      barcode,
       sellingPrice: price,
       stockQty: stock,
       lowStockThreshold: lowStock,
@@ -466,6 +477,41 @@
       });
     }catch(err){console.error(err);$('loadingState').textContent='Firebase could not start. Check the Firebase configuration.';}
   }
+  // Camera barcode scanner (works where the browser has BarcodeDetector, e.g. Chrome on Android).
+  let stopScan=null;
+  async function scanBarcode(onCode){
+    if(stopScan)return;
+    if(!('BarcodeDetector' in window)||!navigator.mediaDevices?.getUserMedia){toast('Camera scanning is not supported in this browser. Type the code instead.');return}
+    const overlay=document.createElement('div'),video=document.createElement('video'),cancel=document.createElement('button');
+    overlay.style.cssText='position:fixed;inset:0;z-index:100;background:#000e;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px';
+    video.muted=true;video.playsInline=true;video.style.cssText='width:100%;max-width:520px;max-height:70vh;border-radius:14px';
+    cancel.type='button';cancel.textContent='Cancel scan';cancel.style.cssText='border:0;border-radius:10px;padding:12px 22px;background:#fff;font-weight:700';
+    overlay.append(video,cancel);document.body.append(overlay);
+    let stream=null,closed=false;
+    stopScan=()=>{closed=true;stream?.getTracks().forEach(t=>t.stop());overlay.remove();stopScan=null};
+    cancel.onclick=()=>stopScan();
+    try{
+      const detector=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e','code_128','code_39']});
+      stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
+      if(closed){stream.getTracks().forEach(t=>t.stop());return}
+      video.srcObject=stream;await video.play();
+      const tick=async()=>{
+        if(closed)return;
+        try{const hits=await detector.detect(video);if(hits.length&&!closed){stopScan();onCode(hits[0].rawValue);return}}catch(e){}
+        setTimeout(tick,150);
+      };
+      tick();
+    }catch(e){if(!closed){stopScan();toast('Could not open the camera. Allow camera access and try again.')}}
+  }
+  $('scanCodeBtn').addEventListener('click',()=>scanBarcode(code=>{$('pBarcode').value=code;toast('Barcode scanned.');}));
+  $('makeCodeBtn').addEventListener('click',()=>{
+    if($('pBarcode').value.trim()&&!confirm('Replace the current barcode with a new one?'))return;
+    let code;
+    do{code='SN'+Date.now().toString().slice(-9)+Math.floor(Math.random()*90+10);}while(productDocs.some(p=>p.barcode===code));
+    $('pBarcode').value=code;
+  });
+  // USB scanners press Enter after the code; that must not save the form early.
+  $('pBarcode').addEventListener('keydown',e=>{if(e.key==='Enter')e.preventDefault();});
   $('addProductBtn').addEventListener('click',()=>openModal());
   $('emptyAddBtn').addEventListener('click',()=>openModal());
   $('closeModal').addEventListener('click',closeModal);
